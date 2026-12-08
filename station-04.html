@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#204784">
+  <link rel="stylesheet" href="./quest-banners.css">
+  <title>Найденный телефон — Портал в 90-е</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3ead6;
+      --cream: #fff7e6;
+      --ink: #1c2841;
+      --muted: #484f60;
+      --blue: #204784;
+      --red: #9c3627;
+      --font-base: 1rem;
+      --font-heading: 1.375rem;
+      --font-title: clamp(2.15rem, 4.7vw, 3.8rem);
+      --body: Tahoma, Verdana, sans-serif;
+      --mono: "Courier New", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle, #68789027 .65px, transparent .9px) 2px 2px / 7px 7px, var(--paper);
+      color: var(--ink);
+      font: var(--font-base)/1.48 var(--body);
+    }
+    button { font: inherit; }
+    h1, h2 {
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    button:focus-visible, a:focus-visible {
+      outline: 2px dashed var(--red);
+      outline-offset: 3px;
+    }
+    main { width: min(100%, 73rem); padding: 1.35rem 1.65rem 2.4rem; margin: auto; }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      padding: .62rem .85rem;
+      background: var(--blue);
+      border-bottom: 4px solid #142b54;
+      color: #fff8e9;
+      font: 700 var(--font-base)/1.35 var(--body);
+      letter-spacing: .045em;
+    }
+    .station { text-align: right; }
+    h1 {
+      font-size: var(--font-title);
+      line-height: 1.02;
+      letter-spacing: -.06em;
+      margin: .45rem 0 .7rem;
+    }
+    .intro p { max-width: 62ch; margin: .35rem 0 0; color: var(--muted); }
+    .intro { padding-block: 1.65rem 1.1rem; }
+    .intro .instructions { margin-top: .65rem; }
+    .instructions strong { color: var(--ink); }
+    .game {
+      border: 1px solid #777866;
+      border-top: 5px solid var(--blue);
+      background: #d8d3c4;
+      padding: clamp(.65rem, 1.8vw, .95rem);
+      border-radius: .28rem;
+      box-shadow: inset 1px 1px #fffaf0, inset -2px -2px #aaa48f, .3rem .3rem 0 #1c284126;
+    }
+    .game { width: min(100%, 50rem); }
+    .press-log {
+      overflow: hidden;
+      border: 1px solid #142b54;
+      border-radius: .2rem;
+      background: #e4e6d3;
+      box-shadow: inset 0 1px 5px #142b5440;
+    }
+    .press-log h2 {
+      margin: 0;
+      padding: .55rem .8rem;
+      background: #142b54;
+      color: #fff7e6;
+      font-size: var(--font-heading);
+      line-height: 1.2;
+    }
+    .press-sequence { padding: .8rem; }
+    .press-sequence p {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .36rem .9rem;
+      color: #273328;
+      margin: 0;
+      font: 400 var(--font-base)/1.42 var(--mono);
+      letter-spacing: .06em;
+    }
+    .press-sequence p + p { margin-top: .55rem; padding-top: .55rem; border-top: 1px solid #8e9582; }
+    .press-sequence span { white-space: nowrap; }
+    button.action {
+      min-height: 2.75rem;
+      padding: .35rem .7rem;
+      border: 1px solid #152f59;
+      border-radius: .16rem;
+      box-shadow: inset 1px 1px #fffaef38, inset -1px -1px #3338;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .form { padding: .95rem .1rem 0; }
+    .form h2 { margin: 0 0 .45rem; font-size: var(--font-heading); line-height: 1.2; }
+    .answer-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .answer-row input {
+      min-height: 2.75rem;
+      flex: 1 1 14rem;
+      min-width: 0;
+      max-width: 27rem;
+      padding: .4rem .65rem;
+      border: 1px solid #837e70;
+      border-radius: .15rem;
+      background: var(--cream);
+      color: var(--ink);
+      font: inherit;
+    }
+    .answer-row input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .answer-row input[aria-invalid="true"] { border-color: var(--red); }
+    .answer-row .action { background: var(--blue); border-color: #152f59; color: #fff; }
+    .answer-row .action:hover:not(:disabled) { background: #2b5799; }
+    .feedback { min-height: 1.45em; margin: .25rem 0 0; color: var(--muted); }
+    .feedback.error { color: var(--red); }
+    .result {
+      margin-top: .75rem;
+      padding: .65rem .85rem;
+      border: 1px solid var(--blue);
+      border-left: 4px solid var(--blue);
+      background: #e8eef8;
+    }
+    .result p { margin: .25rem 0 0; color: var(--muted); }
+    .result h2 { margin: 0; color: var(--blue); font-size: var(--font-heading); line-height: 1.2; }
+    .result .fragment {
+      margin: .28rem 0 0;
+      color: var(--ink);
+      font: 700 var(--font-base)/1.4 var(--mono);
+    }
+    @media (max-width: 45rem) {
+      main { padding: .78rem .85rem 1.45rem; }
+      .intro { padding-block: 1.2rem .9rem; }
+      .press-sequence { padding: .7rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <span>Портал в 90-е</span>
+      <span class="station">Зацепка 4 / 8</span>
+    </header>
+    <div class="station-banner" aria-hidden="true">
+      <img src="./quest-banners.jpg" alt="" width="1536" height="1024" style="--banner-column: 1; --banner-row: 1">
+    </div>
+    <div class="intro">
+      <h1>Найденный телефон</h1>
+      <p>В вещах сотрудника НИИ «Контур» нашли сотовый телефон. Текст сообщения, которое он набрал, восстановить не удалось. Осталась только последовательность нажатий.</p>
+      <p class="instructions"><strong>Восстановите сообщение</strong> и введите его под записью.</p>
+    </div>
+
+    <section class="game" aria-label="Расшифровка сообщения">
+      <section class="press-log" aria-labelledby="press-title">
+        <h2 id="press-title">Журнал нажатий</h2>
+        <div class="press-sequence">
+          <p><span>444</span> <span>555</span> <span>5</span> <span>6666</span></p>
+          <p><span>5555</span> <span>555</span> <span>33333</span> <span>222</span> <span>555</span> <span>55</span> <span>4</span> <span>666</span> <span>9</span></p>
+        </div>
+      </section>
+
+      <form class="form" id="answer-form">
+        <h2><label for="answer">Что было в сообщении?</label></h2>
+        <div class="answer-row">
+          <input id="answer" type="text" placeholder="Два слова" autocomplete="off" spellcheck="false"
+            autocapitalize="off" aria-describedby="feedback" required>
+          <button class="action" type="submit">Проверить ответ</button>
+        </div>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+      </form>
+
+      <div class="result" id="result" tabindex="-1" hidden>
+        <h2>Фрагмент № 4 восстановлен</h2>
+        <p class="fragment">«КОМУ ПОЗВОНИТЬ»</p>
+        <p>Запишите фрагмент и его номер. Когда соберёте послание, вернитесь к первой станции.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const expected = "КОМУ ПОЗВОНИТЬ";
+    const answer = document.querySelector("#answer");
+    const feedback = document.querySelector("#feedback");
+    const result = document.querySelector("#result");
+
+    answer.addEventListener("input", () => {
+      feedback.textContent = "";
+      answer.removeAttribute("aria-invalid");
+      feedback.classList.remove("error");
+      result.hidden = true;
+    });
+
+    document.querySelector("#answer-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const entered = answer.value
+        .normalize("NFC").toLocaleUpperCase("ru").trim()
+        .replace(/^[«"“]+|[»"”.!?]+$/g, "").trim().replace(/\s+/g, " ");
+      const correct = entered === expected;
+
+      result.hidden = !correct;
+      feedback.classList.toggle("error", !correct);
+      if (correct) {
+        answer.removeAttribute("aria-invalid");
+        feedback.textContent = "Ответ верный.";
+        result.focus({ preventScroll: true });
+        result.scrollIntoView({ block: "nearest" });
+      } else {
+        answer.setAttribute("aria-invalid", "true");
+        feedback.textContent = "Пока нет. Попробуйте ещё раз.";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#204784">
+  <link rel="stylesheet" href="./quest-banners.css">
+  <title>Настройка на волну — Портал в 90-е</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3ead6;
+      --cream: #fff7e6;
+      --ink: #1c2841;
+      --muted: #484f60;
+      --blue: #204784;
+      --rule: #a7aec0;
+      --red: #9c3627;
+      --signal-archive: #9dd6fb;
+      --signal-player: #ffce75;
+      --signal-grid: #294779;
+      --font-base: 1rem;
+      --font-heading: 1.375rem;
+      --font-title: clamp(2.15rem, 4.7vw, 3.8rem);
+      --body: Tahoma, Verdana, sans-serif;
+      --mono: "Courier New", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle, #68789027 .65px, transparent .9px) 2px 2px / 7px 7px, var(--paper);
+      color: var(--ink);
+      font: var(--font-base)/1.48 var(--body);
+    }
+    button { font: inherit; }
+    h1, h2 {
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    button:focus-visible, a:focus-visible {
+      outline: 2px dashed var(--red);
+      outline-offset: 3px;
+    }
+    main { width: min(100%, 73rem); padding: 1.35rem 1.65rem 2.4rem; margin: auto; }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      padding: .62rem .85rem;
+      background: var(--blue);
+      border-bottom: 4px solid #142b54;
+      color: #fff8e9;
+      font: 700 var(--font-base)/1.35 var(--body);
+      letter-spacing: .045em;
+    }
+    .station { text-align: right; }
+    .briefing {
+      display: grid;
+      grid-template-columns: minmax(0, 1.37fr) minmax(0, 1fr);
+      gap: clamp(1.35rem, 3.8vw, 3.25rem);
+      padding-block: 1.55rem 1.45rem;
+      align-items: start;
+    }
+    .date {
+      display: inline-block;
+      padding: .18rem .45rem;
+      border: 1px solid var(--red);
+      color: var(--red);
+      font: 700 var(--font-base)/1.25 var(--body);
+      font-variant-numeric: tabular-nums;
+    }
+    h1 {
+      font-size: var(--font-title);
+      line-height: 1.02;
+      letter-spacing: -.06em;
+      margin: .45rem 0 .7rem;
+    }
+    .intro p { max-width: 62ch; margin: .35rem 0 0; color: var(--muted); }
+    .transcript {
+      margin: .8rem 0 .5rem;
+      padding: .62rem .78rem;
+      background: var(--cream);
+      border: 1px solid #c8b99a;
+      border-left: 4px solid var(--red);
+    }
+    .transcript figcaption { color: var(--red); font: 400 var(--font-base)/1.4 var(--mono); }
+    .transcript blockquote {
+      margin: .26rem 0 0;
+      color: var(--ink);
+      font: 400 var(--font-base)/1.42 var(--mono);
+    }
+    .intro .mission { color: var(--ink); }
+    .rules {
+      padding: .88rem 1rem .95rem;
+      border: 1px solid var(--blue);
+      border-top: 5px solid var(--blue);
+      background: #edeef2;
+      box-shadow: .24rem .24rem 0 #20478422;
+    }
+    .rules h2 { margin: 0; font-size: var(--font-heading); line-height: 1.2; }
+    .rules ol { list-style: none; margin: .55rem 0 .65rem; padding: 0; }
+    .rules li {
+      position: relative;
+      padding-left: 2rem;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+    .rules li + li { margin-top: .55rem; }
+    .step-number {
+      position: absolute;
+      left: 0;
+      top: .05rem;
+      display: grid;
+      place-items: center;
+      width: 1.45rem;
+      height: 1.45rem;
+      background: var(--blue);
+      color: #fff;
+      font: 700 var(--font-base)/1 var(--body);
+    }
+    .rules strong { color: var(--ink); }
+    .reward {
+      padding-top: .57rem;
+      margin: 0;
+      border-top: 1px solid var(--rule);
+      color: var(--ink);
+    }
+    .finish {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: .75rem;
+    }
+    .finish-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.75rem;
+      padding: .35rem .65rem;
+      background: var(--blue);
+      color: white;
+      border: 1px solid var(--blue);
+      box-shadow: inset 1px 1px #ffffff38, inset -1px -1px #0005;
+      font-weight: 700;
+      text-align: center;
+      text-underline-offset: .2em;
+    }
+    .finish-link:hover { background: #2b5799; }
+    .game {
+      border: 1px solid #777866;
+      border-top: 5px solid var(--blue);
+      background: #d8d3c4;
+      padding: clamp(.65rem, 1.8vw, .95rem);
+      border-radius: .28rem;
+      box-shadow: inset 1px 1px #fffaf0, inset -2px -2px #aaa48f, .3rem .3rem 0 #1c284126;
+    }
+    .console {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(16rem, .51fr);
+      align-items: stretch;
+      gap: .82rem;
+    }
+    .screen {
+      padding: .7rem .82rem .62rem;
+      background: repeating-linear-gradient(0deg,#101d39 0 3px,#122141 3px 4px);
+      border: 1px solid #08152d;
+      border-radius: .5rem;
+      color: #eef4ff;
+      box-shadow: inset 0 .22rem .85rem #000b, 0 1px #fff8e8;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .legend {
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .35rem .95rem;
+      list-style: none;
+      padding: 0;
+    }
+    .legend li { display: flex; align-items: center; gap: .38rem; }
+    .legend-mark { width: .9rem; height: 0; border-top: 2px solid var(--signal-archive); }
+    .legend-mark--tuned { border-top: 2px dashed var(--signal-player); }
+    canvas { display: block; width: 100%; height: clamp(8.5rem, 27vw, 14.8rem); margin: .5rem 0 .25rem; }
+    .screen-status { color: #c9d9f4; margin: .12rem 0; }
+    .controls {
+      padding: .75rem;
+      background: #eeeadf;
+      border: 1px solid #acaa9d;
+      box-shadow: inset 1px 1px #fffffa;
+      border-radius: .23rem;
+      display: grid;
+      grid-template-rows: auto auto auto auto 1fr auto;
+      gap: .52rem;
+    }
+    .instructions { margin: 0; line-height: 1.35; color: var(--muted); }
+    .setting { border: 0; margin: 0; min-width: 0; padding: 0; }
+    .setting legend { font-weight: 700; padding: 0 0 .17rem; }
+    .stepper {
+      display: grid;
+      grid-template-columns: 2.8rem minmax(1.3rem, 1fr) 2.8rem;
+      align-items: center;
+      border: 1px solid #98998f;
+      background: #202b42;
+    }
+    .stepper button {
+      height: 2.75rem;
+      padding: 0;
+      border: 1px solid #ada994;
+      background: #e8dfca;
+      box-shadow: inset 1px 1px #fffaef, inset -1px -1px #b3a78a;
+      color: var(--ink);
+      font-size: var(--font-heading);
+      cursor: pointer;
+    }
+    .stepper button:hover:not(:disabled) { background: #f7ecd1; }
+    .stepper button:active:not(:disabled) { box-shadow: inset 1px 1px #b3a78a; }
+    .stepper button:disabled { background: #c9c4b8; color: #5d5c58; cursor: default; }
+    .stepper output {
+      text-align: center;
+      color: var(--signal-player);
+      font-size: var(--font-heading);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .feedback {
+      color: var(--muted);
+      line-height: 1.3;
+      margin: 0;
+      min-height: 1.15em;
+      align-self: center;
+    }
+    .actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+    .check, .reset { border-radius: .17rem; min-height: 2.75rem; cursor: pointer; }
+    .check {
+      flex: 1 1 9rem;
+      background: var(--blue);
+      color: #fff;
+      border: 1px solid #172e58;
+      box-shadow: inset 1px 1px #83a2d0, inset -1px -1px #112646;
+      padding: .43rem .62rem;
+      font-weight: 700;
+    }
+    .check:hover:not(:disabled) { background: #2b5799; }
+    .check:disabled { background: #d4e4f4; border-color: #838fa6; color: var(--ink); box-shadow: none; cursor: default; }
+    .reset {
+      color: var(--ink);
+      background: #e2d9c7;
+      border: 1px solid #a69e8c;
+      box-shadow: inset 1px 1px #fffaeb;
+      padding: .35rem .62rem;
+    }
+    .reset:hover { background: #f7ecd1; }
+    .result {
+      margin-top: .75rem;
+      padding: .65rem .85rem;
+      border: 1px solid var(--blue);
+      border-left: 4px solid var(--blue);
+      background: #e8eef8;
+    }
+    .result p { margin: .25rem 0 0; color: var(--muted); }
+    .result h2 { margin: 0; color: var(--blue); font-size: var(--font-heading); line-height: 1.2; }
+    .result .fragment {
+      margin: .28rem 0 0;
+      color: var(--ink);
+      font: 700 var(--font-base)/1.4 var(--mono);
+    }
+    @media (max-width: 47rem) {
+      main { padding: .78rem .85rem 1.45rem; }
+      .briefing { grid-template-columns: 1fr; gap: 1rem; padding-block: 1rem; }
+      .console { grid-template-columns: 1fr; gap: .55rem; }
+      .controls { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .instructions, .setting--shift, .feedback, .actions { grid-column: 1 / -1; }
+    }
+    @media (max-width: 21rem) {
+      .controls { grid-template-columns: 1fr; }
+      .masthead { letter-spacing: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <span>Портал в 90-е</span>
+      <span class="station">Зацепка 1 / 8</span>
+    </header>
+    <div class="station-banner" aria-hidden="true">
+      <img src="./quest-banners.jpg" alt="" width="1536" height="1024" style="--banner-column: 0; --banner-row: 0">
+    </div>
+
+    <div class="briefing">
+      <div class="intro">
+        <time class="date" datetime="1999-12-31">31.12.1999</time>
+        <h1>Настройка на волну</h1>
+        <p>В последний вечер 1999 года НИИ «Контур» испытывал установку для передачи сообщений сквозь время.
+          Для проверки учёные записали новогоднее обращение в будущее.</p>
+        <p>Нам удалось поймать эту запись. Она обрывается на самом важном месте.</p>
+        <figure class="transcript">
+          <figcaption>Стенограмма · 23:59</figcaption>
+          <blockquote>«Если вы нас слышите, значит, опыт удался. До полуночи осталась минута.
+            И вот чего мы хотим вам пожелать…»</blockquote>
+        </figure>
+        <p class="mission"><strong>Дальше — помехи.</strong> Восстановите последнюю фразу.</p>
+      </div>
+
+      <section class="rules" aria-labelledby="rules-title">
+        <h2 id="rules-title">Как пройти квест</h2>
+        <ol role="list">
+          <li><span class="step-number" aria-hidden="true">1</span><strong>Найдите все улики.</strong> Вы нашли первую из восьми.
+            Остальные семь спрятаны на площадке. Задания можно проходить в любом порядке.</li>
+          <li><span class="step-number" aria-hidden="true">2</span><strong>Соберите пароль.</strong> Решайте загадки, записывайте фрагменты и складывайте их по номерам.</li>
+          <li><span class="step-number" aria-hidden="true">3</span><strong>Отправьте ответ.</strong> Вернитесь на эту страницу и введите пароль целиком в финальную форму.</li>
+        </ol>
+        <p class="reward">За прохождение каждый участник получит вознаграждение.
+          <strong>Первые 10 участников</strong>, отправивших верный пароль, получат дополнительный бонус.</p>
+        <div class="finish">
+          <a class="finish-link" id="finish-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeaKADrDloojlrmbVHYu3JgWsprpMrMUZyOaJzXwTcoj9uvuw/viewform?usp=publish-editor">Ввести пароль целиком</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="game" aria-label="Радиоприёмник">
+      <div class="console">
+        <div class="screen">
+          <ul class="legend">
+            <li><span class="legend-mark" aria-hidden="true"></span>Архивный сигнал</li>
+            <li><span class="legend-mark legend-mark--tuned" aria-hidden="true"></span>Ваша волна</li>
+          </ul>
+          <canvas role="img" aria-label="Архивная волна показана сплошной линией, ваша волна — пунктиром" id="waveform"></canvas>
+          <p class="screen-status" id="screen-status">Сигнал нестабилен</p>
+        </div>
+
+        <div class="controls">
+          <p class="instructions">Настройтесь на архивный сигнал.</p>
+          <fieldset class="setting">
+            <legend>Частота</legend>
+            <div class="stepper">
+              <button type="button" data-parameter="frequency" data-step="-1" aria-label="Уменьшить частоту">−</button>
+              <output id="frequency" aria-label="Частота">2</output>
+              <button type="button" data-parameter="frequency" data-step="1" aria-label="Увеличить частоту">+</button>
+            </div>
+          </fieldset>
+          <fieldset class="setting">
+            <legend>Амплитуда</legend>
+            <div class="stepper">
+              <button type="button" data-parameter="amplitude" data-step="-1" aria-label="Уменьшить амплитуду">−</button>
+              <output id="amplitude" aria-label="Амплитуда">5</output>
+              <button type="button" data-parameter="amplitude" data-step="1" aria-label="Увеличить амплитуду">+</button>
+            </div>
+          </fieldset>
+          <fieldset class="setting setting--shift">
+            <legend>Сдвиг</legend>
+            <div class="stepper">
+              <button type="button" data-parameter="shift" data-step="-1" aria-label="Сдвинуть волну влево">−</button>
+              <output id="shift" aria-label="Сдвиг">0</output>
+              <button type="button" data-parameter="shift" data-step="1" aria-label="Сдвинуть волну вправо">+</button>
+            </div>
+          </fieldset>
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+          <div class="actions">
+            <button type="button" class="check" id="check">Проверить сигнал</button>
+            <button type="button" class="reset" id="reset">Сбросить</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="result" id="result" tabindex="-1" hidden>
+        <h2>Фрагмент № 1 восстановлен</h2>
+        <p class="fragment" id="fragment">«ПУСТЬ»</p>
+        <p>Запишите слово и его номер. Теперь можно искать остальные улики.</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    "use strict";
+
+    const shiftSteps = 12;
+    const settings = {
+      frequency: { min: 2, max: 7, initial: 2, target: 5 },
+      amplitude: { min: 1, max: 5, initial: 5, target: 3 },
+      shift: { min: 0, max: shiftSteps - 1, initial: 0, target: 5, cyclic: true }
+    };
+    const wave = Object.fromEntries(Object.entries(settings).map(([name, setting]) => [name, setting.initial]));
+    const archive = Object.fromEntries(Object.entries(settings).map(([name, setting]) => [name, setting.target]));
+    let solved = false;
+
+    const canvas = document.querySelector("#waveform");
+    const context = canvas.getContext("2d");
+    const canvasStyle = getComputedStyle(canvas);
+    const signalColors = {
+      archive: canvasStyle.getPropertyValue("--signal-archive").trim(),
+      player: canvasStyle.getPropertyValue("--signal-player").trim(),
+      grid: canvasStyle.getPropertyValue("--signal-grid").trim()
+    };
+    const screenStatus = document.querySelector("#screen-status");
+    const controls = [...document.querySelectorAll("[data-parameter]")];
+    const feedback = document.querySelector("#feedback");
+    const check = document.querySelector("#check");
+    const reset = document.querySelector("#reset");
+    const result = document.querySelector("#result");
+
+    function drawTrace(width, height, { frequency, amplitude, shift }, color, dashed) {
+      const padding = 6;
+      const center = height / 2;
+      const scale = height * (0.058 + amplitude * 0.065);
+      const phase = shift * Math.PI * 2 / shiftSteps;
+      context.beginPath();
+      for (let x = padding; x <= width - padding; x++) {
+        const progress = (x - padding) / (width - 2 * padding);
+        const y = center - Math.sin(progress * Math.PI * 2 * frequency - phase) * scale;
+        if (x === padding) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      context.strokeStyle = color;
+      context.lineWidth = dashed ? 1.9 : 2.6;
+      context.setLineDash(dashed ? [7, 5] : []);
+      context.shadowColor = color;
+      context.shadowBlur = dashed ? 2 : 5;
+      context.stroke();
+      context.shadowBlur = 0;
+      context.setLineDash([]);
+    }
+
+    function draw() {
+      if (!context) return;
+      const { width, height } = canvas.getBoundingClientRect();
+      if (width < 16 || height < 16) return;
+      const pixelRatio = window.devicePixelRatio || 1;
+      const pixelWidth = Math.round(width * pixelRatio);
+      const pixelHeight = Math.round(height * pixelRatio);
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      context.clearRect(0, 0, width, height);
+
+      context.beginPath();
+      for (let column = 0; column <= 20; column++) {
+        const x = 6 + (width - 12) * column / 20;
+        context.moveTo(x, 2);
+        context.lineTo(x, height - 2);
+      }
+      for (let row = 0; row <= 8; row++) {
+        const y = 2 + (height - 4) * row / 8;
+        context.moveTo(6, y);
+        context.lineTo(width - 6, y);
+      }
+      context.lineWidth = 1;
+      context.strokeStyle = signalColors.grid;
+      context.stroke();
+
+      drawTrace(width, height, archive, signalColors.archive, false);
+      drawTrace(width, height, wave, signalColors.player, true);
+    }
+
+    function render() {
+      for (const [parameter, value] of Object.entries(wave)) {
+        document.getElementById(parameter).value = value;
+      }
+      for (const control of controls) {
+        const { parameter, step } = control.dataset;
+        const { min, max, cyclic } = settings[parameter];
+        const next = wave[parameter] + Number(step);
+        control.disabled = solved || (!cyclic && (next < min || next > max));
+      }
+      check.disabled = solved;
+      check.textContent = solved ? "Сигнал принят" : "Проверить сигнал";
+      screenStatus.textContent = solved ? "Запись восстановлена" : "Сигнал нестабилен";
+      result.hidden = !solved;
+      draw();
+    }
+
+    for (const control of controls) {
+      control.addEventListener("click", () => {
+        const { parameter, step } = control.dataset;
+        const next = wave[parameter] + Number(step);
+        wave[parameter] = settings[parameter].cyclic ? (next + shiftSteps) % shiftSteps : next;
+        feedback.textContent = "";
+        render();
+        if (control.disabled) {
+          const other = controls.find(button => button.dataset.parameter === parameter && !button.disabled);
+          other?.focus();
+        }
+      });
+    }
+
+    check.addEventListener("click", () => {
+      if (Object.keys(settings).every(parameter => wave[parameter] === archive[parameter])) {
+        solved = true;
+        feedback.textContent = "Обе линии совпали.";
+        render();
+        result.focus({ preventScroll: true });
+        result.scrollIntoView({ block: "nearest" });
+      } else {
+        feedback.textContent = "Сигнал пока расходится. Сравните высоту и положение пиков.";
+      }
+    });
+
+    reset.addEventListener("click", () => {
+      for (const [parameter, setting] of Object.entries(settings)) {
+        wave[parameter] = setting.initial;
+      }
+      solved = false;
+      feedback.textContent = "Настройки сброшены.";
+      render();
+    });
+
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(draw).observe(canvas);
+    }
+    window.addEventListener("resize", draw);
+    render();
+  </script>
+</body>
+</html>

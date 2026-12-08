@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#204784">
+  <link rel="stylesheet" href="./quest-banners.css">
+  <title>Сборка записи — Портал в 90-е</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3ead6;
+      --cream: #fff7e6;
+      --ink: #1c2841;
+      --muted: #484f60;
+      --blue: #204784;
+      --red: #9c3627;
+      --font-base: 1rem;
+      --font-heading: 1.375rem;
+      --font-title: clamp(2.15rem, 4.7vw, 3.8rem);
+      --body: Tahoma, Verdana, sans-serif;
+      --mono: "Courier New", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle, #68789027 .65px, transparent .9px) 2px 2px / 7px 7px, var(--paper);
+      color: var(--ink);
+      font: var(--font-base)/1.48 var(--body);
+    }
+    button { font: inherit; }
+    h1, h2 {
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    button:focus-visible, a:focus-visible {
+      outline: 2px dashed var(--red);
+      outline-offset: 3px;
+    }
+    main { width: min(100%, 73rem); padding: 1.35rem 1.65rem 2.4rem; margin: auto; }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      padding: .62rem .85rem;
+      background: var(--blue);
+      border-bottom: 4px solid #142b54;
+      color: #fff8e9;
+      font: 700 var(--font-base)/1.35 var(--body);
+      letter-spacing: .045em;
+    }
+    .station { text-align: right; }
+    h1 {
+      font-size: var(--font-title);
+      line-height: 1.02;
+      letter-spacing: -.06em;
+      margin: .45rem 0 .7rem;
+    }
+    .intro p { max-width: 62ch; margin: .35rem 0 0; color: var(--muted); }
+    .intro { padding-block: 1.65rem 1.1rem; }
+    .intro .instructions { margin-top: .65rem; }
+    .instructions strong { color: var(--ink); }
+    .game {
+      border: 1px solid #777866;
+      border-top: 5px solid var(--blue);
+      background: #d8d3c4;
+      padding: clamp(.65rem, 1.8vw, .95rem);
+      border-radius: .28rem;
+      box-shadow: inset 1px 1px #fffaf0, inset -2px -2px #aaa48f, .3rem .3rem 0 #1c284126;
+    }
+    .puzzle {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, .86fr);
+      gap: .85rem;
+    }
+    .board-panel {
+      padding: .8rem 1rem 1rem;
+      background: #101d39;
+      color: #eef4ff;
+      border: 1px solid #08152d;
+      border-radius: .4rem;
+      box-shadow: inset 0 .22rem .85rem #000b, 0 1px #fff8e8;
+    }
+    .board-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .2rem .65rem;
+      margin-bottom: .65rem;
+    }
+    .board-head h2, .tray h2 { margin: 0; font-size: var(--font-heading); line-height: 1.2; }
+    .progress { color: #d3e2f9; }
+    .board {
+      display: grid;
+      grid-template-rows: repeat(5, 1fr);
+      width: min(100%, 22rem);
+      margin: 0 auto;
+      aspect-ratio: 1;
+      gap: 2px;
+      background: #526785;
+      border: 2px solid #526785;
+      touch-action: none;
+    }
+    .board-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; min-height: 0; }
+    .cell {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      min-height: 0;
+      border: 0;
+      padding: 0;
+      color: #fff;
+      font-weight: 700;
+      background: #172848;
+      cursor: pointer;
+    }
+    .cell.placed, .tile {
+      background: var(--piece-color);
+      box-shadow: inset 1px 1px #ffffff50, inset -2px -2px #121e3a65;
+    }
+    .cell.preview-good {
+      background: var(--piece-color);
+      outline: 1px dashed #fff8e0;
+      outline-offset: -3px;
+    }
+    .cell.preview-bad { outline: 2px dashed #ffbbab; outline-offset: -3px; }
+    .cell:focus-visible { outline: 2px solid #fff3bd; outline-offset: -3px; }
+    .tray {
+      --tile-size: clamp(.85rem, 3.6vw, 1.4rem);
+      display: flex;
+      flex-direction: column;
+      padding: .82rem;
+      gap: .6rem;
+      background: #eeeadf;
+      border: 1px solid #acaa9d;
+      border-radius: .23rem;
+      box-shadow: inset 1px 1px #fffffa;
+    }
+    .tray p { margin: 0; color: var(--muted); line-height: 1.38; }
+    .pieces {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .36rem;
+    }
+    .piece {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: calc(3 * var(--tile-size) + 1.5rem);
+      padding: .55rem .25rem .25rem;
+      border: 1px solid #aeb1b9;
+      background: var(--cream);
+      color: var(--ink);
+      touch-action: none;
+      cursor: grab;
+    }
+    .piece[aria-pressed="true"] { border-color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); }
+    .piece:hover:not(:disabled) { background: #fffbee; }
+    .piece:disabled { cursor: default; }
+    .piece[data-placed="true"] .piece-shape { opacity: .46; }
+    .piece-tag { position: absolute; top: .1rem; left: .3rem; font-weight: 700; }
+    .placed-tag { position: absolute; right: .25rem; top: .1rem; color: var(--blue); }
+    .piece-shape {
+      display: grid;
+      grid-auto-columns: var(--tile-size);
+      grid-auto-rows: var(--tile-size);
+      pointer-events: none;
+    }
+    .tile { display: block; position: relative; }
+    .tile.anchor::after {
+      content: "";
+      position: absolute;
+      inset: 36%;
+      background: #fff9e6;
+      border-radius: 50%;
+    }
+    .puzzle-actions { display: flex; flex-wrap: wrap; gap: .38rem; }
+    .puzzle-actions button {
+      min-height: 2.75rem;
+      border-radius: .17rem;
+      border: 1px solid #a69e8c;
+      background: #e2d9c7;
+      box-shadow: inset 1px 1px #fffaeb;
+      color: var(--ink);
+      padding: .32rem .56rem;
+      cursor: pointer;
+    }
+    .puzzle-actions button:disabled { opacity: .56; cursor: default; }
+    .puzzle-actions button:hover:not(:disabled) { background: #f7ecd1; }
+    .feedback { min-height: 2.6em; }
+    .drag-shape {
+      position: fixed;
+      z-index: 3;
+      opacity: .86;
+      pointer-events: none;
+      display: grid;
+      grid-auto-columns: var(--tile-size);
+      grid-auto-rows: var(--tile-size);
+      box-shadow: 0 4px 10px #142b5447;
+    }
+    .result {
+      margin-top: .75rem;
+      padding: .65rem .85rem;
+      border: 1px solid var(--blue);
+      border-left: 4px solid var(--blue);
+      background: #e8eef8;
+    }
+    .result p { margin: .25rem 0 0; color: var(--muted); }
+    .result h2 { margin: 0; color: var(--blue); font-size: var(--font-heading); line-height: 1.2; }
+    .result .fragment {
+      margin: .28rem 0 0;
+      color: var(--ink);
+      font: 700 var(--font-base)/1.4 var(--mono);
+    }
+    @media (max-width: 45rem) {
+      main { padding: .78rem .85rem 1.45rem; }
+      .intro { padding-block: 1.2rem .9rem; }
+      .puzzle { grid-template-columns: 1fr; gap: .65rem; }
+      .board-panel { padding: .72rem; }
+      .feedback { min-height: 1.3em; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <span>Портал в 90-е</span>
+      <span class="station">Зацепка 2 / 8</span>
+    </header>
+    <div class="station-banner" aria-hidden="true">
+      <img src="./quest-banners.jpg" alt="" width="1536" height="1024" style="--banner-column: 1; --banner-row: 0">
+    </div>
+    <div class="intro">
+      <h1>Сборка записи</h1>
+      <p>В архиве НИИ «Контур» сохранились шесть блоков сигнала. Их удалось извлечь по отдельности.
+        Соберите запись, чтобы прочитать следующий фрагмент послания.</p>
+      <p class="instructions"><strong>Заполните поле без пробелов.</strong> Перетаскивайте фигуры или выберите фигуру и коснитесь поля.
+        Клетка с точкой встанет на выбранное место.</p>
+    </div>
+
+    <section class="game" aria-label="Головоломка с фигурами">
+      <div class="puzzle">
+        <section class="board-panel" aria-labelledby="board-title">
+          <div class="board-head">
+            <h2 id="board-title">Поле записи</h2>
+            <span class="progress" id="progress">Заполнено 0 из 25</span>
+          </div>
+          <div class="board" id="board" role="grid" aria-label="Поле 5 на 5"></div>
+        </section>
+
+        <section class="tray" aria-labelledby="tray-title">
+          <h2 id="tray-title">Блоки сигнала</h2>
+          <div class="pieces" id="pieces"></div>
+          <div class="puzzle-actions">
+            <button type="button" id="remove" disabled>Снять с поля</button>
+            <button type="button" id="reset">Начать заново</button>
+          </div>
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+        </section>
+      </div>
+      <div class="result" id="result" tabindex="-1" hidden>
+        <h2>Фрагмент № 2 восстановлен</h2>
+        <p class="fragment">«У ВАС»</p>
+        <p>Запишите фрагмент и его номер. Когда соберёте послание, вернитесь к первой станции.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const size = 5;
+    const pieces = [
+      { label: "А", color: "#426ca5", cells: [[0,0],[1,0],[0,1],[0,2],[1,2]] },
+      { label: "Б", color: "#a34b38", cells: [[1,0],[2,0],[0,1],[1,1],[1,2]] },
+      { label: "В", color: "#387668", cells: [[1,0],[0,1],[1,1],[0,2]] },
+      { label: "Г", color: "#7b6293", cells: [[1,0],[0,1],[1,1],[1,2]] },
+      { label: "Д", color: "#a87530", cells: [[0,0],[1,0],[2,0],[0,1]] },
+      { label: "Е", color: "#516589", cells: [[0,0],[1,0],[2,0]] }
+    ].map((piece, id) => ({ ...piece, id, position: null }));
+    const game = document.querySelector(".game");
+    const board = document.querySelector("#board");
+    const tray = document.querySelector("#pieces");
+    const progress = document.querySelector("#progress");
+    const removeButton = document.querySelector("#remove");
+    const resetButton = document.querySelector("#reset");
+    const feedback = document.querySelector("#feedback");
+    const result = document.querySelector("#result");
+    const boardCells = [];
+    let selected = null;
+    let solved = false;
+    let drag = null;
+    let suppressClick = false;
+    let preview = null;
+
+    function boardPositions(piece, position) {
+      const [anchorX, anchorY] = piece.cells[0];
+      return piece.cells.map(([x, y]) => [position.x + x - anchorX, position.y + y - anchorY]);
+    }
+
+    function getOccupants(excluded = null) {
+      const occupied = new Map();
+      for (const piece of pieces) {
+        if (piece === excluded || !piece.position) continue;
+        for (const [x, y] of boardPositions(piece, piece.position)) {
+          occupied.set(y * size + x, piece);
+        }
+      }
+      return occupied;
+    }
+
+    function fits(piece, position) {
+      const occupied = getOccupants(piece);
+      return boardPositions(piece, position).every(([x, y]) =>
+        x >= 0 && x < size && y >= 0 && y < size && !occupied.has(y * size + x)
+      );
+    }
+
+    function makeShape(piece) {
+      const shape = document.createElement("span");
+      shape.className = "piece-shape";
+      shape.setAttribute("aria-hidden", "true");
+      for (const [index, [x, y]] of piece.cells.entries()) {
+        const tile = document.createElement("span");
+        tile.className = index === 0 ? "tile anchor" : "tile";
+        tile.style.gridColumn = x + 1;
+        tile.style.gridRow = y + 1;
+        tile.dataset.x = x;
+        tile.dataset.y = y;
+        shape.append(tile);
+      }
+      return shape;
+    }
+
+    for (let y = 0; y < size; y++) {
+      const row = document.createElement("div");
+      row.className = "board-row";
+      row.setAttribute("role", "row");
+      for (let x = 0; x < size; x++) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cell";
+        cell.dataset.x = x;
+        cell.dataset.y = y;
+        cell.tabIndex = x === 0 && y === 0 ? 0 : -1;
+        cell.setAttribute("role", "gridcell");
+        row.append(cell);
+        boardCells.push(cell);
+      }
+      board.append(row);
+    }
+
+    for (const piece of pieces) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "piece";
+      button.dataset.piece = piece.id;
+      button.style.setProperty("--piece-color", piece.color);
+      const tag = document.createElement("span");
+      tag.className = "piece-tag";
+      tag.textContent = piece.label;
+      const placed = document.createElement("span");
+      placed.className = "placed-tag";
+      placed.textContent = "✓";
+      placed.setAttribute("aria-hidden", "true");
+      button.append(tag, makeShape(piece), placed);
+      tray.append(button);
+      piece.button = button;
+      piece.placedTag = placed;
+    }
+
+    function showPreview(position) {
+      if (preview) {
+        for (const cell of preview) {
+          cell.classList.remove("preview-good", "preview-bad");
+          cell.style.setProperty("--piece-color", cell.dataset.color || "");
+        }
+      }
+      preview = null;
+      if (!position || !selected || solved) return;
+      const valid = fits(selected, position);
+      preview = [];
+      for (const [x, y] of boardPositions(selected, position)) {
+        if (x < 0 || x >= size || y < 0 || y >= size) continue;
+        const cell = boardCells[y * size + x];
+        if (valid) cell.style.setProperty("--piece-color", selected.color);
+        cell.classList.add(valid ? "preview-good" : "preview-bad");
+        preview.push(cell);
+      }
+    }
+
+    function render() {
+      showPreview(null);
+      const occupied = getOccupants();
+      for (const [index, cell] of boardCells.entries()) {
+        const piece = occupied.get(index);
+        const x = index % size;
+        const y = Math.floor(index / size);
+        cell.classList.toggle("placed", Boolean(piece));
+        cell.dataset.color = piece?.color || "";
+        cell.style.setProperty("--piece-color", cell.dataset.color);
+        if (piece) cell.dataset.piece = piece.id;
+        else delete cell.dataset.piece;
+        cell.textContent = piece?.position.x === x && piece.position.y === y ? piece.label : "";
+        cell.setAttribute("aria-label", "Строка " + (y + 1) + ", столбец " + (x + 1) + (piece ? ", фигура " + piece.label : ", пусто"));
+        cell.disabled = solved;
+      }
+      for (const piece of pieces) {
+        piece.button.dataset.placed = String(Boolean(piece.position));
+        piece.button.setAttribute("aria-label", "Фигура " + piece.label + (piece.position ? ", на поле" : ""));
+        piece.button.setAttribute("aria-pressed", String(selected === piece));
+        piece.button.disabled = solved;
+        piece.placedTag.hidden = !piece.position;
+      }
+      progress.textContent = "Заполнено " + occupied.size + " из " + size * size;
+      removeButton.disabled = !selected?.position || solved;
+      result.hidden = !solved;
+    }
+
+    function select(piece) {
+      selected = piece;
+      feedback.textContent = "Фигура " + piece.label + " выбрана.";
+      render();
+    }
+
+    function place(position) {
+      if (!selected || solved) return;
+      if (!fits(selected, position)) {
+        feedback.textContent = "Фигура задевает край поля или другую фигуру.";
+        showPreview(position);
+        return;
+      }
+      selected.position = position;
+      selected = null;
+      solved = pieces.every(piece => piece.position);
+      feedback.textContent = solved ? "Поле заполнено. Запись восстановлена." : "";
+      render();
+      if (solved) {
+        result.focus({ preventScroll: true });
+        result.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function positionOf(cell) {
+      return { x: Number(cell.dataset.x), y: Number(cell.dataset.y) };
+    }
+
+    game.addEventListener("click", event => {
+      if (suppressClick && event.detail > 0) return;
+      const cell = event.target.closest(".cell");
+      const tile = event.target.closest(".piece");
+      if (tile) select(pieces[Number(tile.dataset.piece)]);
+      if (!cell) return;
+      if (selected) place(positionOf(cell));
+      else if (cell.dataset.piece !== undefined) select(pieces[Number(cell.dataset.piece)]);
+    });
+
+    board.addEventListener("keydown", event => {
+      const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      const offset = directions[event.key];
+      if (!offset) return;
+      const current = positionOf(event.target);
+      const next = { x: current.x + offset[0], y: current.y + offset[1] };
+      if (next.x < 0 || next.x >= size || next.y < 0 || next.y >= size) return;
+      event.preventDefault();
+      boardCells[next.y * size + next.x].focus();
+    });
+
+    board.addEventListener("focusin", event => {
+      const active = event.target.closest(".cell");
+      if (!active) return;
+      board.querySelector('button[tabindex="0"]').tabIndex = -1;
+      active.tabIndex = 0;
+      showPreview(positionOf(active));
+    });
+
+    board.addEventListener("pointerover", event => {
+      const cell = event.target.closest(".cell");
+      if (cell && !drag && event.pointerType === "mouse") showPreview(positionOf(cell));
+    });
+    board.addEventListener("pointerleave", () => { if (!drag) showPreview(null); });
+
+    removeButton.addEventListener("click", () => {
+      selected.position = null;
+      feedback.textContent = "Фигура " + selected.label + " снята с поля.";
+      const button = selected.button;
+      render();
+      button.focus();
+    });
+
+    resetButton.addEventListener("click", () => {
+      for (const piece of pieces) {
+        piece.position = null;
+      }
+      selected = null;
+      solved = false;
+      feedback.textContent = "Поле очищено.";
+      render();
+    });
+
+    game.addEventListener("pointerdown", event => {
+      suppressClick = false;
+      if (solved || !event.isPrimary || event.button !== 0) return;
+      const origin = event.target.closest("[data-piece]");
+      if (!origin) return;
+      const piece = pieces[Number(origin.dataset.piece)];
+      const { clientX, clientY, pointerId } = event;
+      let offsetX = 0;
+      let offsetY = 0;
+      if (origin.classList.contains("cell")) {
+        offsetX = Number(origin.dataset.x) - piece.position.x;
+        offsetY = Number(origin.dataset.y) - piece.position.y;
+      } else {
+        const tile = [...origin.querySelectorAll(".tile")].find(element => {
+          const box = element.getBoundingClientRect();
+          return clientX >= box.left && clientX < box.right && clientY >= box.top && clientY < box.bottom;
+        });
+        if (tile) {
+          offsetX = Number(tile.dataset.x) - piece.cells[0][0];
+          offsetY = Number(tile.dataset.y) - piece.cells[0][1];
+        }
+      }
+      drag = { piece, clientX, clientY, pointerId, offsetX, offsetY, ghost: null };
+    });
+
+    function dropPosition(event) {
+      const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest(".cell");
+      if (!cell || !board.contains(cell)) return null;
+      const { x, y } = positionOf(cell);
+      return { x: x - drag.offsetX, y: y - drag.offsetY };
+    }
+
+    game.addEventListener("pointermove", event => {
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      if (!drag.ghost) {
+        if (Math.hypot(event.clientX - drag.clientX, event.clientY - drag.clientY) < 6) return;
+        select(drag.piece);
+        game.setPointerCapture(event.pointerId);
+        suppressClick = true;
+        drag.ghost = makeShape(drag.piece);
+        drag.ghost.className = "drag-shape";
+        drag.ghost.style.setProperty("--piece-color", drag.piece.color);
+        drag.ghost.style.setProperty("--tile-size", "1.1rem");
+        document.body.append(drag.ghost);
+      }
+      drag.ghost.style.left = event.clientX + 9 + "px";
+      drag.ghost.style.top = event.clientY + 9 + "px";
+      const destination = dropPosition(event);
+      drag.ghost.hidden = Boolean(destination);
+      showPreview(destination);
+    });
+
+    function endDrag(event) {
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      if (drag.ghost) {
+        const destination = event.type === "pointerup" ? dropPosition(event) : null;
+        drag.ghost.remove();
+        showPreview(null);
+        if (destination) place(destination);
+      }
+      drag = null;
+    }
+
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#204784">
+  <link rel="stylesheet" href="./quest-banners.css">
+  <title>Ответ сквозь помехи — Портал в 90-е</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3ead6;
+      --cream: #fff7e6;
+      --ink: #1c2841;
+      --muted: #484f60;
+      --blue: #204784;
+      --red: #9c3627;
+      --font-base: 1rem;
+      --font-heading: 1.375rem;
+      --font-title: clamp(2.15rem, 4.7vw, 3.8rem);
+      --body: Tahoma, Verdana, sans-serif;
+      --mono: "Courier New", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle, #68789027 .65px, transparent .9px) 2px 2px / 7px 7px, var(--paper);
+      color: var(--ink);
+      font: var(--font-base)/1.48 var(--body);
+    }
+    button { font: inherit; }
+    h1, h2 {
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    button:focus-visible, a:focus-visible {
+      outline: 2px dashed var(--red);
+      outline-offset: 3px;
+    }
+    main { width: min(100%, 73rem); padding: 1.35rem 1.65rem 2.4rem; margin: auto; }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      padding: .62rem .85rem;
+      background: var(--blue);
+      border-bottom: 4px solid #142b54;
+      color: #fff8e9;
+      font: 700 var(--font-base)/1.35 var(--body);
+      letter-spacing: .045em;
+    }
+    .station { text-align: right; }
+    h1 {
+      font-size: var(--font-title);
+      line-height: 1.02;
+      letter-spacing: -.06em;
+      margin: .45rem 0 .7rem;
+    }
+    .intro p { max-width: 62ch; margin: .35rem 0 0; color: var(--muted); }
+    .intro { padding-block: 1.65rem 1.1rem; }
+    .intro .instructions { margin-top: .65rem; }
+    .instructions strong { color: var(--ink); }
+    .game {
+      border: 1px solid #777866;
+      border-top: 5px solid var(--blue);
+      background: #d8d3c4;
+      padding: clamp(.65rem, 1.8vw, .95rem);
+      border-radius: .28rem;
+      box-shadow: inset 1px 1px #fffaf0, inset -2px -2px #aaa48f, .3rem .3rem 0 #1c284126;
+    }
+    .game { width: min(100%, 35rem); }
+    .channel-panel {
+      padding: .62rem;
+      background: #101d39;
+      border: 1px solid #08152d;
+      border-radius: .32rem;
+      color: #eef4ff;
+      box-shadow: inset 0 .22rem .85rem #000b, 0 1px #fff8e8;
+    }
+    .channel-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .45rem .7rem; margin-bottom: .6rem; }
+    .channel-bar p { margin: 0; color: #d3e2f9; }
+    #reset {
+      min-height: 2.75rem;
+      padding: .3rem .6rem;
+      border: 1px solid #aeb8ca;
+      border-radius: .17rem;
+      color: var(--ink);
+      background: #e8dfcb;
+      box-shadow: inset 1px 1px #fffaf0, inset -1px -1px #aaa48f;
+      cursor: pointer;
+    }
+    #reset:hover { background: #fff3da; }
+    .channel-board {
+      display: grid;
+      gap: .24rem;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      padding: .35rem;
+      border: 1px solid #5b6d84;
+      background: repeating-linear-gradient(0deg,#101d39 0 3px,#142544 3px 4px);
+    }
+    .block {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      min-width: 0;
+      padding: 0;
+      border: 1px solid #637797;
+      border-radius: .2rem;
+      background: linear-gradient(145deg,#2c476a,#1a2e4e);
+      box-shadow: inset 1px 1px #a0b7d644, inset -1px -1px #080f24aa;
+      cursor: pointer;
+    }
+    .block:hover:not(:disabled) { background: #3c597e; }
+    .block[aria-pressed="true"], .block:focus-visible { outline: 2px solid #f9d282; outline-offset: -3px; }
+    .block canvas { display: block; width: 76%; height: auto; pointer-events: none; }
+    .block.cleared { visibility: hidden; }
+    .channel-feedback { min-height: 1.48em; margin: .4rem 0 0; color: #d3e2f9; }
+    .channel-grid { position: relative; overflow: hidden; }
+    .match-effects { position: absolute; inset: 0; pointer-events: none; }
+    .match-fragment {
+      position: absolute;
+      z-index: 1;
+      padding: .3rem .55rem;
+      border: 1px solid #ffe7a7;
+      border-radius: .2rem;
+      background: #10243b;
+      color: #ffe7a7;
+      white-space: nowrap;
+      box-shadow: 0 0 .75rem #e2a35ca0;
+      font: 700 var(--font-base)/1.35 var(--mono);
+      transform: translate(-50%, -50%);
+      animation: fragment-appear .7s ease-out both;
+    }
+    .block.matching { animation: match-flash .7s ease-in-out both; }
+    @keyframes fragment-appear {
+      0% { opacity: 0; transform: translate(-50%, -35%) scale(.8); }
+      24% { opacity: 1; transform: translate(-50%, -65%) scale(1.12); }
+      50%, 100% { opacity: 1; transform: translate(-50%, -75%) scale(1); }
+    }
+    @keyframes match-flash {
+      0%, 100% { border-color: #b6dce9; }
+      34% { background: #547a9c; border-color: #ffe7a7; box-shadow: inset 0 0 .9rem #f7cf82aa; }
+      80% { opacity: .42; transform: scale(.87); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .match-fragment, .block.matching { animation: none; }
+    }
+    .result {
+      margin-top: .75rem;
+      padding: .65rem .85rem;
+      border: 1px solid var(--blue);
+      border-left: 4px solid var(--blue);
+      background: #e8eef8;
+    }
+    .result p { margin: .25rem 0 0; color: var(--muted); }
+    .result h2 { margin: 0; color: var(--blue); font-size: var(--font-heading); line-height: 1.2; }
+    .result .fragment {
+      margin: .28rem 0 0;
+      color: var(--ink);
+      font: 700 var(--font-base)/1.4 var(--mono);
+    }
+    @media (max-width: 45rem) {
+      main { padding: .78rem .75rem 1.45rem; }
+      .intro { padding-block: 1.2rem .9rem; }
+      .channel-panel { padding: .42rem; }
+      .channel-bar { margin-bottom: .42rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <span>Портал в 90-е</span>
+      <span class="station">Зацепка 8 / 8</span>
+    </header>
+    <div class="station-banner" aria-hidden="true">
+      <img src="./quest-banners.jpg" alt="" width="1536" height="1024" style="--banner-column: 1; --banner-row: 3">
+    </div>
+    <div class="intro">
+      <h1>Ответ сквозь помехи</h1>
+      <p>Перед самым обрывом приёмник НИИ «Контур» уловил ещё один голос. Запись разбилась на блоки. Соберите их, чтобы разобрать последние слова.</p>
+      <p class="instructions"><strong>Меняйте местами соседние блоки.</strong> Три одинаковых символа в ряд исчезают, а блоки сверху падают. Восстановите четыре части записи.</p>
+    </div>
+
+    <section class="game" aria-label="Сборка последней дорожки">
+      <div class="channel-panel">
+        <div class="channel-bar">
+          <p id="channel-count" role="status">Восстановлено: 0 из 4</p>
+          <button type="button" id="reset">Начать заново</button>
+        </div>
+        <div class="channel-grid">
+          <div class="channel-board" id="board" role="group" aria-label="Поле 6 на 6"></div>
+          <div class="match-effects" id="effects" aria-hidden="true"></div>
+        </div>
+        <p class="channel-feedback" id="feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="result" id="result" tabindex="-1" hidden>
+        <h2>Фрагмент № 8 восстановлен</h2>
+        <p class="fragment">«Я РЯДОМ»</p>
+        <p>Запишите фрагмент и его номер. Когда соберёте послание, вернитесь к первой станции.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const size = 6;
+    const icons = [
+      ["Антенна","M16 13v13m-5 0h10M16 13l-6-6m6 6 6-6M5 10c-2 2-2 6 0 8m22-8c2 2 2 6 0 8M9 12c-1 1-1 3 0 4m14-4c1 1 1 3 0 4"],
+      ["Спутник","M12 12h8v8h-8zM4 10h5v12H4zM23 10h5v12h-5zM9 16h3m8 0h3m-7-4V8m-3 0h6"],
+      ["Наушники","M6 17v-2a10 10 0 0 1 20 0v2M5 17h5v8H5zm17 0h5v8h-5zM10 24c3 2 6 2 8 2"],
+      ["Микрофон","M12 8a4 4 0 0 1 8 0v8a4 4 0 0 1-8 0zM8 14v2a8 8 0 0 0 16 0v-2m-8 10v4m-5 0h10"],
+      ["Осциллограф","M4 6h24v20H4zM8 19l4-6 4 5 4-8 4 6"],
+      ["Колба","M12 5h8m-7 0v8L6 25q0 2 2 2h16q2 0 2-2l-7-12V5M10 20h12m-7 3h1m3 1h1"],
+      ["Микросхема","M8 8h16v16H8zM12 4v4m8-4v4M12 24v4m8-4v4M4 12h4m-4 8h4m16-8h4m-4 8h4M12 12h8v8h-8z"],
+      ["Кассета","M4 7h24v18H4zM9 11h14v7H9zm2 3h2m6 0h2m-10 11 2-4h6l2 4"],
+      ["Катушка","M16 4a12 12 0 1 1 0 24 12 12 0 1 1 0-24zm0 10a2 2 0 1 1 0 4 2 2 0 1 1 0-4zM16 8v3m-7 9 2-2m12 2-2-2"],
+      ["Лампа","M11 22v-3a8 8 0 1 1 10 0v3zm1 3h8m-6 3h4m-2-6v-8"],
+      ["Батарея","M9 7h14v21H9zM13 4h6v3m-6 7h6m-3-3v6m-3 5h6"]
+    ];
+    const layout = [6,9,5,4,2,7,5,7,2,8,8,6,3,8,8,1,5,6,4,9,9,2,4,9,3,6,0,0,1,4,3,0,5,7,1,7];
+    const decoded = ["Я", "РЯ", "ДО", "М"];
+    const colors = ["#9dd6fb", "#f7cf82", "#9fded4", "#d9c8fb"];
+
+    const board = document.querySelector("#board");
+    const count = document.querySelector("#channel-count");
+    const feedback = document.querySelector("#feedback");
+    const result = document.querySelector("#result");
+    const effects = document.querySelector("#effects");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const blocks = [];
+    let state = [...layout];
+    let selected = null;
+    let complete = false;
+    let pending = null;
+
+    function findMatches(tiles) {
+      const matches = new Set();
+      for (const [index, symbol] of tiles.entries()) {
+        if (symbol === null) continue;
+        if (index % size < size - 2 && tiles[index + 1] === symbol && tiles[index + 2] === symbol) {
+          matches.add(index).add(index + 1).add(index + 2);
+        }
+        if (tiles[index + size] === symbol && tiles[index + 2 * size] === symbol) {
+          matches.add(index).add(index + size).add(index + 2 * size);
+        }
+      }
+      return matches;
+    }
+
+    function drawSymbol(canvas, symbol) {
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.clearRect(0, 0, 32, 32);
+      if (symbol === null) return;
+      ctx.strokeStyle = colors[symbol % colors.length];
+      ctx.lineWidth = 1.65;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.stroke(new Path2D(icons[symbol][1]));
+    }
+
+    function render() {
+      const wasComplete = complete;
+      const restored = decoded.filter((_, index) => !state.includes(index)).length;
+      complete = restored === decoded.length;
+
+      for (const [index, cell] of blocks.entries()) {
+        const symbol = state[index];
+        const removed = symbol === null;
+        cell.button.classList.toggle("cleared", removed);
+        cell.button.disabled = removed || complete;
+        cell.button.setAttribute("aria-pressed", String(selected === index));
+        cell.button.setAttribute("aria-label", "Ряд " + (Math.floor(index / size) + 1) + ", столбец " + (index % size + 1) + (removed ? ", пусто" : ", " + icons[symbol][0]));
+        drawSymbol(cell.canvas, symbol);
+      }
+      const updated = "Восстановлено: " + restored + " из " + decoded.length;
+      if (count.textContent !== updated) count.textContent = updated;
+      result.hidden = !complete;
+      if (complete && !wasComplete) {
+        result.focus({ preventScroll: true });
+        result.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function clearEffects() {
+      effects.replaceChildren();
+      for (const cell of blocks) cell.button.classList.remove("matching");
+    }
+
+    function revealOnBoard(piece, positions) {
+      const area = effects.getBoundingClientRect();
+      let x = 0, y = 0;
+      for (const position of positions) {
+        const bounds = blocks[position].button.getBoundingClientRect();
+        x += bounds.left + bounds.width / 2 - area.left;
+        y += bounds.top + bounds.height / 2 - area.top;
+      }
+      const label = document.createElement("span");
+      label.className = "match-fragment";
+      label.textContent = "«" + decoded[piece] + "»";
+      label.style.left = (x / positions.length / area.width) * 100 + "%";
+      label.style.top = (y / positions.length / area.height) * 100 + "%";
+      effects.append(label);
+    }
+
+    function dropBlocks() {
+      const moved = [];
+      for (let column = 0; column < size; column++) {
+        let target = column + (size - 1) * size;
+        for (let source = target; source >= column; source -= size) {
+          if (state[source] === null) continue;
+          state[target] = state[source];
+          if (target !== source) moved.push([target, (target - source) / size]);
+          target -= size;
+        }
+        for (; target >= column; target -= size) state[target] = null;
+      }
+      return moved;
+    }
+
+    function matchAnimation(matches) {
+      const reveal = new Map();
+      for (const position of matches) {
+        blocks[position].button.classList.add("matching");
+        const piece = state[position];
+        if (piece >= decoded.length) continue;
+        if (!reveal.has(piece)) reveal.set(piece, []);
+        reveal.get(piece).push(position);
+      }
+      for (const [piece, positions] of reveal) revealOnBoard(piece, positions);
+      feedback.textContent = reveal.size ? "Часть записи восстановлена." : "Помеха снята.";
+      board.setAttribute("aria-busy", "true");
+      pending = window.setTimeout(() => {
+        pending = null;
+        board.removeAttribute("aria-busy");
+        const active = blocks.findIndex(cell => cell.button === document.activeElement);
+        clearEffects();
+        for (const position of matches) state[position] = null;
+        const moved = dropBlocks();
+        render();
+
+        if (!reducedMotion.matches) {
+          for (const [position, rows] of moved) {
+            const canvas = blocks[position].canvas;
+            const distance = rows * blocks[position].button.offsetHeight;
+            canvas.animate([{ transform: "translateY(-" + distance + "px)", opacity: .45 },
+              { transform: "translateY(0)", opacity: 1 }], { duration: 230, easing: "ease-out" });
+          }
+        }
+        if (complete) return;
+        if (active >= 0 && blocks[active].button.disabled) {
+          blocks.find(cell => !cell.button.disabled)?.button.focus({ preventScroll: true });
+        }
+        const next = findMatches(state);
+        if (next.size) matchAnimation(next);
+      }, 760);
+    }
+
+    function choose(index) {
+      if (complete || pending !== null || state[index] === null) return;
+      if (selected === null || selected === index) {
+        selected = selected === index ? null : index;
+        feedback.textContent = "";
+        render();
+        return;
+      }
+
+      const distance = Math.abs(selected % size - index % size)
+        + Math.abs(Math.floor(selected / size) - Math.floor(index / size));
+      if (distance !== 1) {
+        selected = index;
+        feedback.textContent = "Выберите соседний блок.";
+        render();
+        return;
+      }
+
+      const swapped = [...state];
+      [swapped[selected], swapped[index]] = [swapped[index], swapped[selected]];
+      const matches = findMatches(swapped);
+      selected = null;
+      if (!matches.size) {
+        feedback.textContent = "Эти блоки не образуют тройку.";
+        render();
+        return;
+      }
+
+      state = swapped;
+      render();
+      matchAnimation(matches);
+    }
+
+    for (let index = 0; index < layout.length; index++) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "block";
+      button.dataset.position = index + 1;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 64;
+      canvas.setAttribute("aria-hidden", "true");
+      button.append(canvas);
+      button.addEventListener("click", () => choose(index));
+      blocks.push({ button, canvas });
+      board.append(button);
+    }
+
+    document.querySelector("#reset").addEventListener("click", () => {
+      window.clearTimeout(pending);
+      pending = null;
+      board.removeAttribute("aria-busy");
+      clearEffects();
+      for (const cell of blocks) {
+        for (const animation of cell.canvas.getAnimations()) animation.cancel();
+      }
+      selected = null;
+      state = [...layout];
+      feedback.textContent = "";
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>

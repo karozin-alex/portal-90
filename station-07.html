@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#204784">
+  <link rel="stylesheet" href="./quest-banners.css">
+  <title>Резервная дорожка — Портал в 90-е</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3ead6;
+      --cream: #fff7e6;
+      --ink: #1c2841;
+      --muted: #484f60;
+      --blue: #204784;
+      --red: #9c3627;
+      --font-base: 1rem;
+      --font-heading: 1.375rem;
+      --font-title: clamp(2.15rem, 4.7vw, 3.8rem);
+      --body: Tahoma, Verdana, sans-serif;
+      --mono: "Courier New", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle, #68789027 .65px, transparent .9px) 2px 2px / 7px 7px, var(--paper);
+      color: var(--ink);
+      font: var(--font-base)/1.48 var(--body);
+    }
+    button { font: inherit; }
+    h1, h2 {
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    button:focus-visible, a:focus-visible {
+      outline: 2px dashed var(--red);
+      outline-offset: 3px;
+    }
+    main { width: min(100%, 73rem); padding: 1.35rem 1.65rem 2.4rem; margin: auto; }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      padding: .62rem .85rem;
+      background: var(--blue);
+      border-bottom: 4px solid #142b54;
+      color: #fff8e9;
+      font: 700 var(--font-base)/1.35 var(--body);
+      letter-spacing: .045em;
+    }
+    .station { text-align: right; }
+    h1 {
+      font-size: var(--font-title);
+      line-height: 1.02;
+      letter-spacing: -.06em;
+      margin: .45rem 0 .7rem;
+    }
+    .intro p { max-width: 62ch; margin: .35rem 0 0; color: var(--muted); }
+    .intro { padding-block: 1.65rem 1.1rem; }
+    .intro .instructions { margin-top: .65rem; }
+    .instructions strong { color: var(--ink); }
+    .game {
+      border: 1px solid #777866;
+      border-top: 5px solid var(--blue);
+      background: #d8d3c4;
+      padding: clamp(.65rem, 1.8vw, .95rem);
+      border-radius: .28rem;
+      box-shadow: inset 1px 1px #fffaf0, inset -2px -2px #aaa48f, .3rem .3rem 0 #1c284126;
+    }
+    .game { width: min(100%, 50rem); }
+    .morse-panel { border: 1px solid #142b54; background: #101d39; color: #eef4ff; border-radius: .2rem; }
+    .morse-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: .45rem .7rem;
+      padding: .6rem .75rem;
+      border-bottom: 1px solid #566e94;
+    }
+    .morse-head h2 { margin: 0; font-size: var(--font-heading); line-height: 1.2; }
+    button.sound-action { color: var(--ink); background: #e8dfcb; border-color: #b7ad97; }
+    button.sound-action:hover { background: #fff3da; }
+    .morse-code {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .4rem .8rem;
+      margin: 0;
+      padding: .9rem .75rem;
+      color: #ffdb91;
+      font: 400 var(--font-base)/1.4 var(--mono);
+    }
+    .morse-word { display: flex; flex-wrap: wrap; gap: .28rem .65rem; }
+    .morse-letter { white-space: nowrap; letter-spacing: .06em; }
+    .word-break { color: #cddbf1; }
+    details {
+      margin-top: .65rem;
+      padding: .55rem .65rem;
+      background: var(--cream);
+      border: 1px solid #979b9f;
+    }
+    summary { cursor: pointer; font-weight: 700; }
+    .alphabet {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(5.2rem, 1fr));
+      gap: .3rem .6rem;
+      margin: .55rem 0 0;
+    }
+    .alphabet div { display: flex; gap: .32rem; align-items: baseline; }
+    .alphabet dt { width: 1rem; font-weight: 700; }
+    .alphabet dd { margin: 0; font-family: var(--mono); }
+    button.action {
+      min-height: 2.75rem;
+      padding: .35rem .7rem;
+      border: 1px solid #152f59;
+      border-radius: .16rem;
+      box-shadow: inset 1px 1px #fffaef38, inset -1px -1px #3338;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .form { padding: .95rem .1rem 0; }
+    .form h2 { margin: 0 0 .45rem; font-size: var(--font-heading); line-height: 1.2; }
+    .answer-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .answer-row input {
+      min-height: 2.75rem;
+      flex: 1 1 14rem;
+      min-width: 0;
+      max-width: 27rem;
+      padding: .4rem .65rem;
+      border: 1px solid #837e70;
+      border-radius: .15rem;
+      background: var(--cream);
+      color: var(--ink);
+      font: inherit;
+    }
+    .answer-row input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .answer-row input[aria-invalid="true"] { border-color: var(--red); }
+    .answer-row .action { background: var(--blue); border-color: #152f59; color: #fff; }
+    .answer-row .action:hover:not(:disabled) { background: #2b5799; }
+    .feedback { min-height: 1.45em; margin: .25rem 0 0; color: var(--muted); }
+    .feedback.error { color: var(--red); }
+    .result {
+      margin-top: .75rem;
+      padding: .65rem .85rem;
+      border: 1px solid var(--blue);
+      border-left: 4px solid var(--blue);
+      background: #e8eef8;
+    }
+    .result p { margin: .25rem 0 0; color: var(--muted); }
+    .result h2 { margin: 0; color: var(--blue); font-size: var(--font-heading); line-height: 1.2; }
+    .result .fragment {
+      margin: .28rem 0 0;
+      color: var(--ink);
+      font: 700 var(--font-base)/1.4 var(--mono);
+    }
+    @media (max-width: 45rem) {
+      main { padding: .78rem .75rem 1.45rem; }
+      .intro { padding-block: 1.2rem .9rem; }
+      .morse-head, .morse-code { padding-inline: .55rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <span>Портал в 90-е</span>
+      <span class="station">Зацепка 7 / 8</span>
+    </header>
+    <div class="station-banner" aria-hidden="true">
+      <img src="./quest-banners.jpg" alt="" width="1536" height="1024" style="--banner-column: 0; --banner-row: 3">
+    </div>
+    <div class="intro">
+      <h1>Резервная дорожка</h1>
+      <p>Перед обрывом связи радист НИИ «Контур» успел продублировать часть обращения азбукой Морзе. На резервной дорожке остались короткие и длинные сигналы.</p>
+      <p class="instructions"><strong>Расшифруйте два слова.</strong> Косая черта отделяет одно слово от другого.</p>
+    </div>
+
+    <section class="game" aria-label="Расшифровка азбуки Морзе">
+      <section class="morse-panel" aria-labelledby="record-title">
+        <div class="morse-head">
+          <h2 id="record-title">Запись радиста</h2>
+          <button type="button" class="action sound-action" id="sound" hidden>Прослушать</button>
+        </div>
+        <p class="morse-code"><span class="morse-word"><span class="morse-letter" aria-label="точка, тире, тире">·−−</span></span> <span class="word-break" aria-label="пробел">/</span> <span class="morse-word"><span class="morse-letter" aria-label="тире, тире, тире">−−−</span> <span class="morse-letter" aria-label="тире">−</span> <span class="morse-letter" aria-label="точка, тире, тире">·−−</span> <span class="morse-letter" aria-label="точка">·</span> <span class="morse-letter" aria-label="тире">−</span></span></p>
+      </section>
+
+      <details>
+        <summary>Азбука Морзе</summary>
+        <dl class="alphabet">
+            <div><dt>А</dt><dd>·−</dd></div>
+            <div><dt>Б</dt><dd>−···</dd></div>
+            <div><dt>В</dt><dd>·−−</dd></div>
+            <div><dt>Г</dt><dd>−−·</dd></div>
+            <div><dt>Д</dt><dd>−··</dd></div>
+            <div><dt>Е</dt><dd>·</dd></div>
+            <div><dt>Ж</dt><dd>···−</dd></div>
+            <div><dt>З</dt><dd>−−··</dd></div>
+            <div><dt>И</dt><dd>··</dd></div>
+            <div><dt>Й</dt><dd>·−−−</dd></div>
+            <div><dt>К</dt><dd>−·−</dd></div>
+            <div><dt>Л</dt><dd>·−··</dd></div>
+            <div><dt>М</dt><dd>−−</dd></div>
+            <div><dt>Н</dt><dd>−·</dd></div>
+            <div><dt>О</dt><dd>−−−</dd></div>
+            <div><dt>П</dt><dd>·−−·</dd></div>
+            <div><dt>Р</dt><dd>·−·</dd></div>
+            <div><dt>С</dt><dd>···</dd></div>
+            <div><dt>Т</dt><dd>−</dd></div>
+            <div><dt>У</dt><dd>··−</dd></div>
+            <div><dt>Ф</dt><dd>··−·</dd></div>
+            <div><dt>Х</dt><dd>····</dd></div>
+            <div><dt>Ц</dt><dd>−·−·</dd></div>
+            <div><dt>Ч</dt><dd>−−−·</dd></div>
+            <div><dt>Ш</dt><dd>−−−−</dd></div>
+            <div><dt>Щ</dt><dd>−−·−</dd></div>
+            <div><dt>Ъ</dt><dd>−−·−−</dd></div>
+            <div><dt>Ы</dt><dd>−·−−</dd></div>
+            <div><dt>Ь</dt><dd>−··−</dd></div>
+            <div><dt>Э</dt><dd>··−··</dd></div>
+            <div><dt>Ю</dt><dd>··−−</dd></div>
+            <div><dt>Я</dt><dd>·−·−</dd></div>
+        </dl>
+      </details>
+
+      <form class="form" id="answer-form">
+        <h2><label for="answer">Что передал радист?</label></h2>
+        <div class="answer-row">
+          <input id="answer" type="text" placeholder="Два слова" autocomplete="off" spellcheck="false"
+            autocapitalize="off" aria-describedby="feedback" required>
+          <button class="action" type="submit">Проверить ответ</button>
+        </div>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+      </form>
+
+      <div class="result" id="result" tabindex="-1" hidden>
+        <h2>Фрагмент № 7 восстановлен</h2>
+        <p class="fragment">«В ОТВЕТ»</p>
+        <p>Запишите фрагмент и его номер. Когда соберёте послание, вернитесь к первой станции.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const expected = "В ОТВЕТ";
+    const answer = document.querySelector("#answer");
+    const feedback = document.querySelector("#feedback");
+    const result = document.querySelector("#result");
+    const sound = document.querySelector("#sound");
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    let context = null;
+    let playback = null;
+    const signal = [[".--"],["---","-",".--",".","-"]];
+
+    if (Audio) {
+      sound.hidden = false;
+      sound.addEventListener("click", async () => {
+        if (playback) {
+          playback.stop();
+          playback = null;
+          sound.textContent = "Прослушать";
+          return;
+        }
+
+        sound.disabled = true;
+        try {
+          context ??= new Audio();
+          await context.resume();
+          const tone = context.createOscillator();
+          const gain = context.createGain();
+          tone.frequency.value = 680;
+          gain.gain.value = 0;
+          tone.connect(gain).connect(context.destination);
+          const unit = .12;
+          let time = context.currentTime + .06;
+          tone.start(time);
+          for (const word of signal) {
+            for (const letter of word) {
+              for (const mark of letter) {
+                const end = time + (mark === "." ? unit : 3 * unit);
+                gain.gain.setValueAtTime(0, time);
+                gain.gain.linearRampToValueAtTime(.14, time + .009);
+                gain.gain.setValueAtTime(.14, end - .009);
+                gain.gain.linearRampToValueAtTime(0, end);
+                time = end + unit;
+              }
+              time += 2 * unit;
+            }
+            time += 4 * unit;
+          }
+          tone.stop(time);
+          playback = tone;
+          sound.textContent = "Остановить";
+          tone.addEventListener("ended", () => {
+            tone.disconnect();
+            gain.disconnect();
+            if (playback !== tone) return;
+            playback = null;
+            sound.textContent = "Прослушать";
+          }, { once: true });
+        } catch {
+          sound.hidden = true;
+        } finally {
+          sound.disabled = false;
+        }
+      });
+    }
+
+    answer.addEventListener("input", () => {
+      feedback.textContent = "";
+      answer.removeAttribute("aria-invalid");
+      feedback.classList.remove("error");
+      result.hidden = true;
+    });
+
+    document.querySelector("#answer-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const entered = answer.value
+        .normalize("NFC").toLocaleUpperCase("ru").trim()
+        .replace(/^[«"“]+|[»"”.!?]+$/g, "").trim().replace(/\s+/g, " ");
+      const correct = entered === expected;
+
+      result.hidden = !correct;
+      feedback.classList.toggle("error", !correct);
+      if (correct) {
+        answer.removeAttribute("aria-invalid");
+        feedback.textContent = "Ответ верный.";
+        result.focus({ preventScroll: true });
+        result.scrollIntoView({ block: "nearest" });
+      } else {
+        answer.setAttribute("aria-invalid", "true");
+        feedback.textContent = "Пока нет. Сверьте точки и тире.";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#204784">
+  <link rel="stylesheet" href="./quest-banners.css">
+  <title>Матрица шифра — Портал в 90-е</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3ead6;
+      --cream: #fff7e6;
+      --ink: #1c2841;
+      --muted: #484f60;
+      --blue: #204784;
+      --red: #9c3627;
+      --font-base: 1rem;
+      --font-heading: 1.375rem;
+      --font-title: clamp(2.15rem, 4.7vw, 3.8rem);
+      --body: Tahoma, Verdana, sans-serif;
+      --mono: "Courier New", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle, #68789027 .65px, transparent .9px) 2px 2px / 7px 7px, var(--paper);
+      color: var(--ink);
+      font: var(--font-base)/1.48 var(--body);
+    }
+    button { font: inherit; }
+    h1, h2 {
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    button:focus-visible, a:focus-visible {
+      outline: 2px dashed var(--red);
+      outline-offset: 3px;
+    }
+    main { width: min(100%, 73rem); padding: 1.35rem 1.65rem 2.4rem; margin: auto; }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      padding: .62rem .85rem;
+      background: var(--blue);
+      border-bottom: 4px solid #142b54;
+      color: #fff8e9;
+      font: 700 var(--font-base)/1.35 var(--body);
+      letter-spacing: .045em;
+    }
+    .station { text-align: right; }
+    h1 {
+      font-size: var(--font-title);
+      line-height: 1.02;
+      letter-spacing: -.06em;
+      margin: .45rem 0 .7rem;
+    }
+    .intro p { max-width: 62ch; margin: .35rem 0 0; color: var(--muted); }
+    .intro { padding-block: 1.65rem 1.1rem; }
+    .intro .instructions { margin-top: .65rem; }
+    .instructions strong { color: var(--ink); }
+    .game {
+      border: 1px solid #777866;
+      border-top: 5px solid var(--blue);
+      background: #d8d3c4;
+      padding: clamp(.65rem, 1.8vw, .95rem);
+      border-radius: .28rem;
+      box-shadow: inset 1px 1px #fffaf0, inset -2px -2px #aaa48f, .3rem .3rem 0 #1c284126;
+    }
+    .game { width: min(100%, 34rem); }
+    .matrix-panel {
+      padding: .65rem;
+      background: #101d39;
+      border: 1px solid #08152d;
+      border-radius: .32rem;
+      color: #eef4ff;
+      box-shadow: inset 0 .22rem .85rem #000b, 0 1px #fff8e8;
+    }
+    .matrix-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .45rem .7rem;
+      margin-bottom: .65rem;
+    }
+    .matrix-bar p { margin: 0; color: #d3e2f9; }
+    #reset {
+      min-height: 2.75rem;
+      padding: .3rem .6rem;
+      border: 1px solid #aeb8ca;
+      border-radius: .17rem;
+      color: var(--ink);
+      background: #e8dfcb;
+      box-shadow: inset 1px 1px #fffaf0, inset -1px -1px #aaa48f;
+      cursor: pointer;
+    }
+    #reset:hover { background: #fff3da; }
+    .matrix {
+      display: grid;
+      gap: clamp(.18rem, .75vw, .4rem);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: clamp(.22rem, .75vw, .5rem);
+      background: repeating-linear-gradient(0deg,#101d39 0 3px,#142544 3px 4px);
+      border: 1px solid #4d6286;
+    }
+    .card {
+      position: relative;
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      aspect-ratio: 1;
+      min-width: 0;
+      padding: 0;
+      border-radius: .15rem;
+    }
+    .card {
+      background: linear-gradient(155deg,#36557d,#253e64 56%,#1d3255);
+      border: 1px solid #607493;
+      box-shadow: inset 1px 1px #a0b7d650, inset -1px -1px #070d20aa;
+      color: var(--paper);
+      cursor: pointer;
+    }
+    .card:focus-visible { outline: 2px solid #fff3bd; outline-offset: -3px; }
+    .card::after {
+      content: "";
+      width: 43%;
+      height: 24%;
+      background: #b6c5dc;
+      clip-path: polygon(0 53%,25% 53%,38% 14%,55% 83%,69% 53%,100% 53%,100% 62%,73% 62%,53% 96%,37% 34%,29% 62%,0 62%);
+    }
+    .card:hover:not(.opened) { background: #3c597e; }
+    .card.opened { background: #0c1930; border-color: #e8be70; box-shadow: inset 0 0 .5rem #0009; }
+    .card.opened::after { display: none; }
+    .card canvas { display: block; width: 76%; height: auto; }
+    .card.matched { visibility: hidden; }
+    .result {
+      margin-top: .75rem;
+      padding: .65rem .85rem;
+      border: 1px solid var(--blue);
+      border-left: 4px solid var(--blue);
+      background: #e8eef8;
+    }
+    .result p { margin: .25rem 0 0; color: var(--muted); }
+    .result h2 { margin: 0; color: var(--blue); font-size: var(--font-heading); line-height: 1.2; }
+    .result .fragment {
+      margin: .28rem 0 0;
+      color: var(--ink);
+      font: 700 var(--font-base)/1.4 var(--mono);
+    }
+    @media (max-width: 45rem) {
+      main { padding: .78rem .75rem 1.45rem; }
+      .intro { padding-block: 1.2rem .9rem; }
+      .matrix-panel { padding: .42rem; }
+      .matrix-bar { margin-bottom: .42rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <span>Портал в 90-е</span>
+      <span class="station">Зацепка 5 / 8</span>
+    </header>
+    <div class="station-banner" aria-hidden="true">
+      <img src="./quest-banners.jpg" alt="" width="1536" height="1024" style="--banner-column: 0; --banner-row: 2">
+    </div>
+    <div class="intro">
+      <h1>Матрица шифра</h1>
+      <p>В НИИ «Контур» часть сигнала отправили в зашифрованном виде. В архиве уцелела матрица, через которую пропускали запись.</p>
+      <p class="instructions"><strong>Открывайте по две клетки.</strong> Одинаковые символы исчезнут. Очистите поле, чтобы восстановить фрагмент послания.</p>
+    </div>
+
+    <section class="game" aria-label="Поиск пар">
+      <div class="matrix-panel">
+        <div class="matrix-bar">
+          <p id="pair-count" role="status">Найдено пар: 0 из 8</p>
+          <button type="button" id="reset">Начать заново</button>
+        </div>
+        <div class="matrix" id="matrix" role="group" aria-label="Поле 4 на 4"></div>
+      </div>
+
+      <div class="result" id="result" tabindex="-1" hidden>
+        <h2>Фрагмент № 5 восстановлен</h2>
+        <p class="fragment">«В ПОЛНОЧЬ»</p>
+        <p>Запишите фрагмент и его номер. Когда соберёте послание, вернитесь к первой станции.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const icons = [
+      ["Антенна","M16 13v13m-5 0h10M16 13l-6-6m6 6 6-6M5 10c-2 2-2 6 0 8m22-8c2 2 2 6 0 8M9 12c-1 1-1 3 0 4m14-4c1 1 1 3 0 4"],
+      ["Спутник","M12 12h8v8h-8zM4 10h5v12H4zM23 10h5v12h-5zM9 16h3m8 0h3m-7-4V8m-3 0h6"],
+      ["Наушники","M6 17v-2a10 10 0 0 1 20 0v2M5 17h5v8H5zm17 0h5v8h-5zM10 24c3 2 6 2 8 2"],
+      ["Микрофон","M12 8a4 4 0 0 1 8 0v8a4 4 0 0 1-8 0zM8 14v2a8 8 0 0 0 16 0v-2m-8 10v4m-5 0h10"],
+      ["Осциллограф","M4 6h24v20H4zM8 19l4-6 4 5 4-8 4 6"],
+      ["Колба","M12 5h8m-7 0v8L6 25q0 2 2 2h16q2 0 2-2l-7-12V5M10 20h12m-7 3h1m3 1h1"],
+      ["Микросхема","M8 8h16v16H8zM12 4v4m8-4v4M12 24v4m8-4v4M4 12h4m-4 8h4m16-8h4m-4 8h4M12 12h8v8h-8z"],
+      ["Кассета","M4 7h24v18H4zM9 11h14v7H9zm2 3h2m6 0h2m-10 11 2-4h6l2 4"]
+    ];
+    const layout = [6,0,3,6,4,7,1,3,0,7,1,2,5,4,5,2];
+    const colors = ["#9dd6fb", "#f7cf82", "#9fded4", "#d9c8fb"];
+
+    const matrix = document.querySelector("#matrix");
+    const count = document.querySelector("#pair-count");
+    const result = document.querySelector("#result");
+    const cards = [];
+    let opened = [];
+    let matchedPairs = 0;
+    let pending = null;
+
+    function drawSymbol(index) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 64;
+      canvas.height = 64;
+      canvas.hidden = true;
+      canvas.setAttribute("aria-hidden", "true");
+      const context = canvas.getContext("2d");
+      context.scale(2, 2);
+      context.strokeStyle = colors[index % colors.length];
+      context.lineWidth = 1.65;
+      context.lineCap = "round";
+      context.lineJoin = "round";
+      context.stroke(new Path2D(icons[index][1]));
+      return canvas;
+    }
+
+    function flip(card, visible) {
+      card.face.hidden = !visible;
+      card.button.classList.toggle("opened", visible);
+      card.button.setAttribute("aria-pressed", String(visible));
+      card.button.setAttribute("aria-label", visible
+        ? "Клетка " + card.position + ": " + icons[card.symbol][0]
+        : "Открыть клетку " + card.position);
+    }
+
+    function updateProgress() {
+      count.textContent = "Найдено пар: " + matchedPairs + " из " + icons.length;
+      const complete = matchedPairs === icons.length;
+      result.hidden = !complete;
+      if (complete) {
+        result.focus({ preventScroll: true });
+        result.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function turn(card) {
+      if (pending !== null || card.button.disabled || opened.includes(card)) return;
+      flip(card, true);
+      opened.push(card);
+      if (opened.length !== 2) return;
+
+      const [first, second] = opened;
+      const pair = first.symbol === second.symbol;
+      pending = window.setTimeout(() => {
+        pending = null;
+        opened = [];
+        flip(first, false);
+        flip(second, false);
+        if (!pair) return;
+
+        const moveFocus = document.activeElement === first.button || document.activeElement === second.button;
+        for (const match of [first, second]) {
+          match.button.classList.add("matched");
+          match.button.disabled = true;
+        }
+        matchedPairs++;
+        updateProgress();
+        if (moveFocus && matchedPairs < icons.length) {
+          const next = cards.find(candidate => candidate.position > second.position && !candidate.button.disabled)
+            ?? cards.find(candidate => !candidate.button.disabled);
+          next?.button.focus({ preventScroll: true });
+        }
+      }, pair ? 260 : 850);
+    }
+
+    for (const [index, symbol] of layout.entries()) {
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "card";
+      button.dataset.position = index + 1;
+      const face = drawSymbol(symbol);
+      button.append(face);
+      const card = { position: index + 1, symbol, button, face };
+      cards.push(card);
+      flip(card, false);
+      button.addEventListener("click", () => turn(card));
+      matrix.append(button);
+    }
+
+    document.querySelector("#reset").addEventListener("click", () => {
+      window.clearTimeout(pending);
+      pending = null;
+      opened = [];
+      matchedPairs = 0;
+      for (const card of cards) {
+        card.button.classList.remove("matched");
+        card.button.disabled = false;
+        flip(card, false);
+      }
+      updateProgress();
+    });
+  </script>
+</body>
+</html>

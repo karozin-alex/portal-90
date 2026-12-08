@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#204784">
+  <link rel="stylesheet" href="./quest-banners.css">
+  <title>Архивный снимок — Портал в 90-е</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3ead6;
+      --cream: #fff7e6;
+      --ink: #1c2841;
+      --muted: #484f60;
+      --blue: #204784;
+      --red: #9c3627;
+      --font-base: 1rem;
+      --font-heading: 1.375rem;
+      --font-title: clamp(2.15rem, 4.7vw, 3.8rem);
+      --body: Tahoma, Verdana, sans-serif;
+      --mono: "Courier New", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle, #68789027 .65px, transparent .9px) 2px 2px / 7px 7px, var(--paper);
+      color: var(--ink);
+      font: var(--font-base)/1.48 var(--body);
+    }
+    button { font: inherit; }
+    h1, h2 {
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    button:focus-visible, a:focus-visible {
+      outline: 2px dashed var(--red);
+      outline-offset: 3px;
+    }
+    main { width: min(100%, 73rem); padding: 1.35rem 1.65rem 2.4rem; margin: auto; }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      padding: .62rem .85rem;
+      background: var(--blue);
+      border-bottom: 4px solid #142b54;
+      color: #fff8e9;
+      font: 700 var(--font-base)/1.35 var(--body);
+      letter-spacing: .045em;
+    }
+    .station { text-align: right; }
+    h1 {
+      font-size: var(--font-title);
+      line-height: 1.02;
+      letter-spacing: -.06em;
+      margin: .45rem 0 .7rem;
+    }
+    .intro p { max-width: 62ch; margin: .35rem 0 0; color: var(--muted); }
+    .intro { padding-block: 1.65rem 1.1rem; }
+    .intro .instructions { margin-top: .65rem; }
+    .instructions strong { color: var(--ink); }
+    .game {
+      border: 1px solid #777866;
+      border-top: 5px solid var(--blue);
+      background: #d8d3c4;
+      padding: clamp(.65rem, 1.8vw, .95rem);
+      border-radius: .28rem;
+      box-shadow: inset 1px 1px #fffaf0, inset -2px -2px #aaa48f, .3rem .3rem 0 #1c284126;
+    }
+    .archive {
+      margin: 0;
+      border: 1px solid #142b54;
+      background: #101d39;
+      color: #eef4ff;
+    }
+    .photo-caption { padding: .55rem .65rem; font: 400 var(--font-base)/1.35 var(--mono); }
+    button.action {
+      min-height: 2.75rem;
+      padding: .35rem .7rem;
+      border: 1px solid #aa9c81;
+      border-radius: .16rem;
+      box-shadow: inset 1px 1px #fffaef, inset -1px -1px #3338;
+      background: #eee3c9;
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.action:hover:not(:disabled) { background: #fff3da; }
+    button.action:disabled { opacity: .58; cursor: default; }
+    .photo-stage { position: relative; }
+    .zoom-controls {
+      position: absolute;
+      top: .45rem;
+      right: .45rem;
+      z-index: 1;
+      display: flex;
+      border: 1px solid #e8dfcb;
+      border-radius: .26rem;
+      background: #101d39ef;
+    }
+    .zoom-controls button {
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #fff7e6;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .zoom-controls button + button { border-left: 1px solid #ffffff50; }
+    .zoom-controls button:disabled { opacity: .48; cursor: default; }
+    .zoom-controls button:hover:not(:disabled) { background: #ffffff20; }
+    .zoom-controls button:focus-visible { outline: 2px solid #ffce75; outline-offset: -3px; }
+    .photo-window {
+      overflow: auto;
+      border-top: 1px solid #4d6286;
+      overscroll-behavior: contain;
+      background: #101d39;
+    }
+    .photo-window.zoomed { max-height: min(65vh, 36rem); }
+    .photo-window:focus-visible { outline: 2px dashed #ffce75; outline-offset: -3px; }
+    #photo {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #26394d;
+    }
+    .form { padding: .95rem .1rem 0; }
+    .form h2 { margin: 0 0 .45rem; font-size: var(--font-heading); line-height: 1.2; }
+    .answer-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .answer-row input {
+      min-height: 2.75rem;
+      flex: 1 1 14rem;
+      min-width: 0;
+      max-width: 27rem;
+      padding: .4rem .65rem;
+      border: 1px solid #837e70;
+      border-radius: .15rem;
+      background: var(--cream);
+      color: var(--ink);
+      font: inherit;
+    }
+    .answer-row input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .answer-row input[aria-invalid="true"] { border-color: var(--red); }
+    .answer-row .action { background: var(--blue); border-color: #152f59; color: #fff; }
+    .answer-row .action:hover:not(:disabled) { background: #2b5799; }
+    .feedback { min-height: 1.45em; margin: .25rem 0 0; color: var(--muted); }
+    .feedback.error { color: var(--red); }
+    .photo-error { margin: .5rem .7rem; }
+    .result {
+      margin-top: .75rem;
+      padding: .65rem .85rem;
+      border: 1px solid var(--blue);
+      border-left: 4px solid var(--blue);
+      background: #e8eef8;
+    }
+    .result p { margin: .25rem 0 0; color: var(--muted); }
+    .result h2 { margin: 0; color: var(--blue); font-size: var(--font-heading); line-height: 1.2; }
+    .result .fragment {
+      margin: .28rem 0 0;
+      color: var(--ink);
+      font: 700 var(--font-base)/1.4 var(--mono);
+    }
+    @media (max-width: 45rem) {
+      main { padding: .78rem .85rem 1.45rem; }
+      .intro { padding-block: 1.2rem .9rem; }
+      .photo-caption { padding: .45rem .5rem; }
+      .photo-window.zoomed { max-height: 62vh; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <span>Портал в 90-е</span>
+      <span class="station">Зацепка 3 / 8</span>
+    </header>
+    <div class="station-banner" aria-hidden="true">
+      <img src="./quest-banners.jpg" alt="" width="1536" height="1024" style="--banner-column: 0; --banner-row: 1">
+    </div>
+    <div class="intro">
+      <h1>Архивный снимок</h1>
+      <p>В архиве НИИ «Контур» нашли непроявленную плёнку. Когда снимок проявили, на деталях лаборатории проступили пометки. Это часть потерянного послания.</p>
+      <p class="instructions"><strong>Найдите 11 букв с номерами.</strong> Прочитайте их по порядку, сложите два слова и введите их под снимком.</p>
+    </div>
+
+    <section class="game" aria-label="Поиск букв на архивном снимке">
+      <figure class="archive">
+        <figcaption class="photo-caption">Снимок НИИ «Контур» · 1999</figcaption>
+        <div class="photo-stage">
+          <div class="zoom-controls" role="group" aria-label="Масштаб снимка">
+            <button type="button" id="zoom-out" aria-label="Уменьшить снимок" disabled>−</button>
+            <button type="button" id="zoom-in" aria-label="Увеличить снимок" disabled>+</button>
+          </div>
+          <div class="photo-window" tabindex="0" aria-label="Архивный снимок. Увеличенный снимок можно прокручивать.">
+            <canvas id="photo" width="1536" height="1024" role="img"
+              aria-label="Архивный снимок лаборатории с одиннадцатью пронумерованными буквами"></canvas>
+            <p class="photo-error" id="photo-error" hidden>Снимок не загрузился. Перезагрузите страницу.</p>
+          </div>
+        </div>
+      </figure>
+
+      <form class="form" id="answer-form">
+        <h2><label for="answer">Что скрыто на снимке?</label></h2>
+        <div class="answer-row">
+          <input id="answer" type="text" placeholder="Два слова" autocomplete="off" spellcheck="false"
+            autocapitalize="off" aria-describedby="feedback" required>
+          <button class="action" type="submit">Проверить ответ</button>
+        </div>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+      </form>
+
+      <div class="result" id="result" tabindex="-1" hidden>
+        <h2>Фрагмент № 3 восстановлен</h2>
+        <p class="fragment">«ВСЕГДА БУДЕТ»</p>
+        <p>Запишите фрагмент и его номер. Когда соберёте послание, вернитесь к первой станции.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const clues = [
+      ["В", 1428, 849, 17, .91, "rubbed"],
+      ["С", 205, 174, -2, .88],
+      ["Е", 970, 138, 1, .84, "soft"],
+      ["Г", 625, 770, -7, .94, "creased"],
+      ["Д", 1368, 388, 6, .86],
+      ["А", 181, 350, -10, .97, "rubbed"],
+      ["Б", 1005, 789, -6, .9, "creased"],
+      ["У", 1001, 323, -1, .83],
+      ["Д", 276, 951, -12, .91],
+      ["Е", 1194, 778, 6, .89, "soft"],
+      ["Т", 1120, 960, 14, .92]
+    ];
+    const expected = "ВСЕГДА БУДЕТ";
+    const photo = document.querySelector("#photo");
+    const context = photo.getContext("2d");
+    const viewer = document.querySelector(".photo-window");
+    const zoomOut = document.querySelector("#zoom-out");
+    const zoomIn = document.querySelector("#zoom-in");
+    const answer = document.querySelector("#answer");
+    const feedback = document.querySelector("#feedback");
+    const result = document.querySelector("#result");
+    const zoomLevels = [100, 150, 225, 375];
+    let zoomIndex = 0;
+
+    function drawClue(number, letter, x, y, angle, scale, wear) {
+      const unit = scale * photo.width / 1536;
+      const right = 21.5 * unit;
+      const bottom = 14 * unit;
+      const fold = wear === "creased" ? 7 * unit : 0;
+
+      context.save();
+      context.translate(photo.width * x / 1536, photo.height * y / 1024);
+      context.rotate(angle * Math.PI / 180);
+      context.beginPath();
+      context.moveTo(-right, -bottom);
+      context.lineTo(right - fold, -bottom);
+      context.lineTo(right, -bottom + fold);
+      context.lineTo(right, bottom);
+      context.lineTo(-right, bottom);
+      context.closePath();
+      context.fillStyle = wear ? "rgba(224, 202, 164, 0.75)" : "rgba(227, 205, 166, 0.89)";
+      context.fill();
+      context.lineWidth = unit;
+      context.strokeStyle = wear ? "rgba(64, 43, 31, 0.35)" : "rgba(64, 43, 31, 0.56)";
+      context.stroke();
+      if (fold) {
+        context.beginPath();
+        context.moveTo(right - fold, -bottom);
+        context.lineTo(right - fold, -bottom + fold);
+        context.lineTo(right, -bottom + fold);
+        context.fillStyle = "rgba(92, 63, 39, 0.32)";
+        context.fill();
+      }
+
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      if (wear === "soft") context.filter = "blur(" + .85 * unit + "px)";
+      context.fillStyle = wear ? "rgba(67, 37, 28, 0.77)" : "#482820";
+      context.font = "700 " + 22 * unit + "px Courier New, monospace";
+      context.fillText(letter, -7.5 * unit, 1 * unit);
+      context.font = "700 " + 14 * unit + "px Courier New, monospace";
+      context.fillText(String(number).padStart(2, "0"), 10 * unit, 1 * unit);
+      if (wear === "rubbed") {
+        context.beginPath();
+        context.moveTo(-14 * unit, 4 * unit);
+        context.lineTo(17 * unit, -1 * unit);
+        context.moveTo(-18 * unit, -4 * unit);
+        context.lineTo(2 * unit, -5 * unit);
+        context.strokeStyle = "rgba(231, 211, 176, 0.58)";
+        context.lineWidth = 1.7 * unit;
+        context.stroke();
+      }
+      context.restore();
+    }
+
+    const image = new Image();
+    image.addEventListener("load", () => {
+      photo.width = image.naturalWidth;
+      photo.height = image.naturalHeight;
+      context.drawImage(image, 0, 0);
+      for (const [index, clue] of clues.entries()) drawClue(index + 1, ...clue);
+      zoomIn.disabled = false;
+    });
+    image.addEventListener("error", () => {
+      photo.hidden = true;
+      document.querySelector("#photo-error").hidden = false;
+    });
+    image.src = "./archive-station-03.jpg";
+
+    function setZoom(index) {
+      const width = photo.clientWidth;
+      const height = photo.clientHeight;
+      const x = (viewer.scrollLeft + viewer.clientWidth / 2) / width;
+      const y = (viewer.scrollTop + viewer.clientHeight / 2) / height;
+      zoomIndex = index;
+      photo.style.width = zoomLevels[index] + "%";
+      viewer.classList.toggle("zoomed", index > 0);
+      viewer.scrollLeft = x * photo.clientWidth - viewer.clientWidth / 2;
+      viewer.scrollTop = y * photo.clientHeight - viewer.clientHeight / 2;
+      zoomOut.disabled = index === 0;
+      zoomIn.disabled = index === zoomLevels.length - 1;
+    }
+
+    zoomOut.addEventListener("click", () => setZoom(zoomIndex - 1));
+    zoomIn.addEventListener("click", () => setZoom(zoomIndex + 1));
+
+    answer.addEventListener("input", () => {
+      feedback.textContent = "";
+      answer.removeAttribute("aria-invalid");
+      feedback.classList.remove("error");
+      result.hidden = true;
+    });
+
+    document.querySelector("#answer-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const entered = answer.value
+        .normalize("NFC").toLocaleUpperCase("ru").trim()
+        .replace(/^[«"“]+|[»"”.!?]+$/g, "").trim().replace(/\s+/g, " ");
+      const correct = entered === expected;
+
+      result.hidden = !correct;
+      feedback.classList.toggle("error", !correct);
+      if (correct) {
+        answer.removeAttribute("aria-invalid");
+        feedback.textContent = "Ответ верный.";
+        result.focus({ preventScroll: true });
+        result.scrollIntoView({ block: "nearest" });
+      } else {
+        answer.setAttribute("aria-invalid", "true");
+        feedback.textContent = "Пока нет. Проверьте буквы и их порядок.";
+      }
+    });
+  </script>
+</body>
+</html>

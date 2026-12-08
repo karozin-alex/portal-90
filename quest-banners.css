@@ -1,0 +1,20 @@
+.station-banner {
+  position: relative;
+  height: clamp(4.5rem, 12vw, 8rem);
+  margin-top: .65rem;
+  overflow: hidden;
+  border: 1px solid #142b54;
+  background: #192b44;
+}
+
+.station-banner img {
+  position: absolute;
+  top: 50%;
+  left: calc(-100% * var(--banner-column, 0));
+  display: block;
+  width: 200%;
+  height: auto;
+  max-width: none;
+  transform: translateY(calc(-12.5% - 25% * var(--banner-row, 0)));
+  pointer-events: none;
+}

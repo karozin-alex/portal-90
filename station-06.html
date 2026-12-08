@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#204784">
+  <link rel="stylesheet" href="./quest-banners.css">
+  <title>Маршрут сигнала — Портал в 90-е</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3ead6;
+      --cream: #fff7e6;
+      --ink: #1c2841;
+      --muted: #484f60;
+      --blue: #204784;
+      --red: #9c3627;
+      --font-base: 1rem;
+      --font-heading: 1.375rem;
+      --font-title: clamp(2.15rem, 4.7vw, 3.8rem);
+      --body: Tahoma, Verdana, sans-serif;
+      --mono: "Courier New", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle, #68789027 .65px, transparent .9px) 2px 2px / 7px 7px, var(--paper);
+      color: var(--ink);
+      font: var(--font-base)/1.48 var(--body);
+    }
+    button { font: inherit; }
+    h1, h2 {
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    button:focus-visible, a:focus-visible {
+      outline: 2px dashed var(--red);
+      outline-offset: 3px;
+    }
+    main { width: min(100%, 73rem); padding: 1.35rem 1.65rem 2.4rem; margin: auto; }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      padding: .62rem .85rem;
+      background: var(--blue);
+      border-bottom: 4px solid #142b54;
+      color: #fff8e9;
+      font: 700 var(--font-base)/1.35 var(--body);
+      letter-spacing: .045em;
+    }
+    .station { text-align: right; }
+    h1 {
+      font-size: var(--font-title);
+      line-height: 1.02;
+      letter-spacing: -.06em;
+      margin: .45rem 0 .7rem;
+    }
+    .intro p { max-width: 62ch; margin: .35rem 0 0; color: var(--muted); }
+    .intro { padding-block: 1.65rem 1.1rem; }
+    .intro .instructions { margin-top: .65rem; }
+    .instructions strong { color: var(--ink); }
+    .game {
+      border: 1px solid #777866;
+      border-top: 5px solid var(--blue);
+      background: #d8d3c4;
+      padding: clamp(.65rem, 1.8vw, .95rem);
+      border-radius: .28rem;
+      box-shadow: inset 1px 1px #fffaf0, inset -2px -2px #aaa48f, .3rem .3rem 0 #1c284126;
+    }
+    .game { width: min(100%, 35rem); }
+    .relay-panel {
+      padding: .62rem;
+      background: #101d39;
+      border: 1px solid #08152d;
+      border-radius: .32rem;
+      color: #eef4ff;
+      box-shadow: inset 0 .22rem .85rem #000b, 0 1px #fff8e8;
+    }
+    .relay-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .45rem .7rem;
+      margin-bottom: .6rem;
+    }
+    .relay-bar p { margin: 0; color: #d3e2f9; }
+    .relay-bar p.received { color: #ade4c8; }
+    #reset {
+      min-height: 2.75rem;
+      padding: .3rem .6rem;
+      border: 1px solid #aeb8ca;
+      border-radius: .17rem;
+      color: var(--ink);
+      background: #e8dfcb;
+      box-shadow: inset 1px 1px #fffaf0, inset -1px -1px #aaa48f;
+      cursor: pointer;
+    }
+    #reset:hover { background: #fff3da; }
+    .relay-board {
+      display: grid;
+      gap: 2px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: .35rem;
+      border: 1px solid #5b6d84;
+      background: repeating-linear-gradient(0deg,#101d39 0 3px,#142544 3px 4px);
+    }
+    .relay {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      min-width: 0;
+      padding: 0;
+      border: 1px solid #557193;
+      border-radius: .15rem;
+      background: linear-gradient(145deg,#2c476a,#1a2e4e);
+      box-shadow: inset 1px 1px #a0b7d644, inset -1px -1px #080f24aa;
+    }
+    button.relay { cursor: pointer; }
+    button.relay:hover:not(:disabled) { background: #3c597e; }
+    button.relay:focus-visible { outline: 2px solid #fff3bd; outline-offset: -3px; }
+    button.relay:disabled { cursor: default; }
+    .relay.powered { border-color: #e8be70; }
+    .relay.terminal { border-color: #879caa; }
+    .relay.terminal.powered { border-color: #97ddc2; }
+    .relay canvas { display: block; width: 100%; height: auto; }
+    .relay-letter {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 48%;
+      aspect-ratio: 1;
+      background: #b7c8df;
+      color: #152a45;
+      border: 1px solid #e8f4ff;
+      border-radius: 50%;
+      font-weight: 700;
+    }
+    .terminal.powered .relay-letter { background: #a4e4cb; border-color: #d8ffef; }
+    .terminal.decoy.powered { border-color: #ee947f; }
+    .terminal.decoy.powered .relay-letter { background: #efb3a5; border-color: #ffddd5; }
+    .relay-bar p.wrong-end { color: #f6b6a8; }
+    .result {
+      margin-top: .75rem;
+      padding: .65rem .85rem;
+      border: 1px solid var(--blue);
+      border-left: 4px solid var(--blue);
+      background: #e8eef8;
+    }
+    .result p { margin: .25rem 0 0; color: var(--muted); }
+    .result h2 { margin: 0; color: var(--blue); font-size: var(--font-heading); line-height: 1.2; }
+    .result .fragment {
+      margin: .28rem 0 0;
+      color: var(--ink);
+      font: 700 var(--font-base)/1.4 var(--mono);
+    }
+    @media (max-width: 45rem) {
+      main { padding: .78rem .75rem 1.45rem; }
+      .intro { padding-block: 1.2rem .9rem; }
+      .relay-panel { padding: .42rem; }
+      .relay-bar { margin-bottom: .42rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <span>Портал в 90-е</span>
+      <span class="station">Зацепка 6 / 8</span>
+    </header>
+    <div class="station-banner" aria-hidden="true">
+      <img src="./quest-banners.jpg" alt="" width="1536" height="1024" style="--banner-column: 1; --banner-row: 2">
+    </div>
+    <div class="intro">
+      <h1>Маршрут сигнала</h1>
+      <p>В НИИ «Контур» удалось включить передатчик, но приёмник молчит. В коммутационной панели сбились положения тумблеров.</p>
+      <p class="instructions"><strong>Проведите сигнал от A до B.</strong> Нажимайте на узлы, чтобы их повернуть. Начните с конца жёлтой линии и продлевайте её по одному узлу. C и D — ложные выходы.</p>
+    </div>
+
+    <section class="game" aria-label="Головоломка с маршрутом сигнала">
+      <div class="relay-panel">
+        <div class="relay-bar">
+          <p id="signal-status" role="status">Сигнал у A</p>
+          <button type="button" id="reset">Начать заново</button>
+        </div>
+        <div class="relay-board" id="relay-board" role="group" aria-label="Коммутационная панель 5 на 5"></div>
+      </div>
+
+      <div class="result" id="result" tabindex="-1" hidden>
+        <h2>Фрагмент № 6 восстановлен</h2>
+        <p class="fragment">«ЧТОБЫ УСЛЫШАТЬ»</p>
+        <p>Запишите фрагмент и его номер. Когда соберёте послание, вернитесь к первой станции.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const size = 5;
+    const directions = [
+      { x: 0, y: -1, label: "сверху" },
+      { x: 1, y: 0, label: "справа" },
+      { x: 0, y: 1, label: "снизу" },
+      { x: -1, y: 0, label: "слева" }
+    ];
+    const layout = [
+      { mask: 6 }, { mask: 10 }, { mask: 6 }, { mask: 10 }, { mask: 8, terminal: "C" },
+      { mask: 3 }, { mask: 9 }, { mask: 5 }, { mask: 6 }, { mask: 6 },
+      { mask: 2, terminal: "A" }, { mask: 10 }, { mask: 3 }, { mask: 10 }, { mask: 5 },
+      { mask: 5 }, { mask: 6 }, { mask: 3 }, { mask: 12 }, { mask: 5 },
+      { mask: 2, terminal: "D" }, { mask: 9 }, { mask: 10 }, { mask: 9 }, { mask: 1, terminal: "B" }
+    ];
+
+    const board = document.querySelector("#relay-board");
+    const status = document.querySelector("#signal-status");
+    const result = document.querySelector("#result");
+    const nodes = [];
+    let completed = false;
+
+    function drawWire(node, live) {
+      const ctx = node.canvas.getContext("2d");
+      ctx.clearRect(0, 0, 80, 80);
+      ctx.strokeStyle = live ? "#ffe39b" : "#b2c9e6";
+      ctx.shadowColor = live ? "#efbe55" : "transparent";
+      ctx.shadowBlur = live ? 8 : 0;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      for (const [index, direction] of directions.entries()) {
+        if (!(node.mask & (1 << index))) continue;
+        ctx.moveTo(40, 40);
+        ctx.lineTo(40 + direction.x * 40, 40 + direction.y * 40);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = live ? "#ffe39b" : "#b2c9e6";
+      ctx.beginPath();
+      ctx.arc(40, 40, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#1b2f4d";
+      ctx.beginPath();
+      ctx.arc(40, 40, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function connectedToSource() {
+      const connected = new Set([nodes.findIndex(node => node?.terminal === "A")]);
+      for (const position of connected) {
+        const { mask } = nodes[position];
+        const x = position % size;
+        const y = Math.floor(position / size);
+        for (const [index, direction] of directions.entries()) {
+          if (!(mask & (1 << index))) continue;
+          const nextX = x + direction.x;
+          const nextY = y + direction.y;
+          if (nextX < 0 || nextX >= size || nextY < 0 || nextY >= size) continue;
+          const next = nextY * size + nextX;
+          const opposite = 1 << ((index + 2) % 4);
+          if (nodes[next]?.mask & opposite) connected.add(next);
+        }
+      }
+      return connected;
+    }
+
+    function render() {
+      const connected = connectedToSource();
+      const receiver = nodes.findIndex(node => node?.terminal === "B");
+      const wasComplete = completed;
+      completed = connected.has(receiver);
+      const wrongEnd = [...connected].some(position => nodes[position].decoy);
+      const message = completed ? "Сигнал дошёл" : wrongEnd ? "Ложный выход" : connected.size > 1 ? "Сигнал в пути" : "Сигнал у A";
+      if (status.textContent !== message) status.textContent = message;
+      status.classList.toggle("received", completed);
+      status.classList.toggle("wrong-end", wrongEnd);
+
+      for (const [position, node] of nodes.entries()) {
+        if (!node) continue;
+        const live = connected.has(position);
+        node.element.classList.toggle("powered", live);
+        drawWire(node, live);
+        const row = Math.floor(position / size) + 1;
+        const column = position % size + 1;
+        const exits = directions.filter((_, index) => node.mask & (1 << index)).map(direction => direction.label).join(" и ");
+        const prefix = node.terminal ? "Точка " + node.terminal : "Повернуть узел";
+        node.element.setAttribute("aria-label", prefix + ", ряд " + row + ", столбец " + column + ", выходы " + exits + (live ? ", сигнал есть" : ""));
+        if (!node.terminal) node.element.disabled = completed;
+      }
+
+      result.hidden = !completed;
+      if (completed && !wasComplete) {
+        result.focus({ preventScroll: true });
+        result.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    for (const [index, tile] of layout.entries()) {
+      const decoy = Boolean(tile.terminal && tile.terminal !== "A" && tile.terminal !== "B");
+      const element = document.createElement(tile.terminal ? "div" : "button");
+      element.className = tile.terminal ? "relay terminal" : "relay";
+      element.classList.toggle("decoy", decoy);
+      element.dataset.position = index + 1;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 80;
+      canvas.setAttribute("aria-hidden", "true");
+      element.append(canvas);
+      const node = { ...tile, decoy, element, canvas };
+      if (tile.terminal) {
+        element.setAttribute("role", "img");
+        const label = document.createElement("span");
+        label.className = "relay-letter";
+        label.textContent = tile.terminal;
+        label.setAttribute("aria-hidden", "true");
+        element.append(label);
+      } else {
+        element.type = "button";
+        element.addEventListener("click", () => {
+          node.mask = ((node.mask << 1) & 15) | (node.mask >> 3);
+          render();
+        });
+      }
+      nodes.push(node);
+      board.append(element);
+    }
+
+    document.querySelector("#reset").addEventListener("click", () => {
+      for (const [position, node] of nodes.entries()) {
+        if (node) node.mask = layout[position].mask;
+      }
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>
